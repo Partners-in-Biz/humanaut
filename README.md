@@ -10,10 +10,19 @@ Intelligent operating systems for business growth — automation, AI agents, and
 | **PiB org** | [humanaut-ai](https://partnersinbiz.online) · `jRHViFkdCsZ8HoTG5hJ2` |
 | **Site** | https://humanautai.com/ |
 | **GitHub** | https://github.com/Partners-in-Biz/humanaut |
+| **Discovery** | [Book a discovery call](https://calendly.com/stean-humanautai/30min) (30 min with Stean) |
 
 ## What this repo is
 
-Code home for Humanaut AI (Partners-in-Biz org). The repository was bootstrapped with this README; application code lands here as it ships.
+Static multi-page marketing site for Humanaut AI (Partners-in-Biz org). Framework: none. Vercel can deploy from GitHub with **Other / no framework**, serving HTML at the repo root.
+
+Pages:
+
+- `/` — Name the leak (home)
+- `/services` — Six systems, one operating layer
+- `/process` — Audit. Deploy. Scale.
+- `/about` — Studio, people, legal
+- `/contact` — Discovery call
 
 Related working files and wiki live on the Cowork rail (not in this repo):
 
@@ -24,14 +33,14 @@ Related working files and wiki live on the Cowork rail (not in this repo):
 
 We design, implement, and optimize the systems under growth — from data ingestion to automated deal closing. Tooling includes n8n, Make, Zapier, OpenAI, ClickUp, Calendly, and custom agents.
 
-Service pillars on the public site:
+Service pillars:
 
 1. **Lead generation** — sourcing, qualification, multi-channel outreach  
 2. **Project operations** — onboarding, task orchestration, reporting  
 3. **AI voice agents** — inbound, booking, FAQ  
 4. **RevOps & admin** — pipeline hygiene, routing, follow-ups  
-
-(Demo / rebuild work may expand pillars; see Cowork wiki `website-demo`.)
+5. **Website builds** — public layer wired into the OS  
+6. **Social automations** — draft, approve, publish  
 
 ## People
 
@@ -45,10 +54,13 @@ Service pillars on the public site:
 
 ## Getting started
 
-No application packages in this repo yet. After the first app lands:
+Static files. No package install.
 
 1. Clone: `git clone https://github.com/Partners-in-Biz/humanaut.git`
-2. Follow whatever `package.json` / docs the app adds
+2. Open `index.html` or serve the folder: `python3 -m http.server 4173`
+3. Vercel: import the GitHub repo, Framework Preset **Other**, output directory empty / root. `vercel.json` enables clean URLs (`/services`, `/process`, `/about`, `/contact`).
+
+CTA everywhere: **Book a discovery call** → https://calendly.com/stean-humanautai/30min
 
 ## Links
 
