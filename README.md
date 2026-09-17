@@ -1,68 +1,56 @@
-# Humanaut AI
+# ReviveBot
 
-**Elevate. Automate. Humanaut.**
+Event-driven waitlist recovery for South African merchants. A booking cancellation triggers a POPIA-filtered waitlist match, a time-limited Yoco ZAR deposit link, an SMS Portal offer text, and an Upstash QStash hold timer that rolls to the next lead if unpaid.
 
-Intelligent operating systems for business growth — automation, AI agents, and RevOps — under [humanautai.com](https://humanautai.com/).
+## Stack
 
-| | |
-|---|---|
-| **Legal** | HUMANAUT (PTY) LTD · CIPC `2025/605173/07` |
-| **PiB org** | [humanaut-ai](https://partnersinbiz.online) · `jRHViFkdCsZ8HoTG5hJ2` |
-| **Site** | https://humanautai.com/ |
-| **GitHub** | https://github.com/Partners-in-Biz/humanaut |
-| **Discovery** | [Book a discovery call](https://calendly.com/stean-humanautai/30min) (30 min with Stean) |
+- **Next.js** (App Router) on Vercel
+- **Supabase** PostgreSQL + RLS (service-role for webhooks)
+- **Upstash QStash** for 15-minute offer expiry
+- **Yoco Checkout API** for hosted ZAR payment links
+- **SMS Portal** REST API for outbound SMS
 
-## What this repo is
+## API MVP endpoints
 
-Static multi-page marketing site for Humanaut AI (Partners-in-Biz org). Framework: none. Vercel can deploy from GitHub with **Other / no framework**, serving HTML at the repo root.
+| Method | Path | Purpose |
+|--------|------|---------|
+| `POST` | `/api/webhooks/cancellation` | Match waitlist lead, create offer, Yoco link, SMS, schedule QStash |
+| `POST` | `/api/webhooks/yoco` | `payment.succeeded` → mark offer paid, cancel timer |
+| `POST` | `/api/webhooks/qstash/expire` | Expire unpaid offer, roll to next lead |
+| `GET` | `/api/health` | Config / readiness probe |
 
-Pages:
+Out of scope for this MVP: merchant dashboard UI, WhatsApp confirmations, Google Calendar slot locking.
 
-- `/` — Name the leak (home)
-- `/services` — Six systems, one operating layer
-- `/process` — Audit. Deploy. Scale.
-- `/about` — Studio, people, legal
-- `/contact` — Discovery call
+## Setup
 
-Related working files and wiki live on the Cowork rail (not in this repo):
+1. Create a Supabase project and run [`supabase/migrations/20260317120000_init.sql`](supabase/migrations/20260317120000_init.sql).
+2. Copy [`.env.example`](.env.example) to `.env.local` and fill values.
+3. Insert a merchant row (Yoco secret key + SMS Portal `clientId:apiSecret`) and POPIA-opted-in waitlist leads with encrypted phones (use the helpers in `src/lib/crypto/phone.ts` from a one-off script or seed).
+4. Install and run:
 
-- Workspace: `~/Cowork/partners/Humanaut AI/`
-- Wiki: `~/Cowork/Cowork/agents/humanaut-ai/`
+```bash
+npm install
+npm run dev
+```
 
-## Positioning (live site)
+5. Point booking cancellations at `POST /api/webhooks/cancellation` with header `Authorization: Bearer $CANCELLATION_WEBHOOK_SECRET`.
 
-We design, implement, and optimize the systems under growth — from data ingestion to automated deal closing. Tooling includes n8n, Make, Zapier, OpenAI, ClickUp, Calendly, and custom agents.
+### Cancellation payload
 
-Service pillars:
+```json
+{
+  "merchant_id": "uuid",
+  "cancellation_time": "2026-03-17T12:00:00+02:00",
+  "slot_start": "2026-03-17T14:00:00+02:00",
+  "discounted_price_zar": 150,
+  "discount_percent": 20
+}
+```
 
-1. **Lead generation** — sourcing, qualification, multi-channel outreach  
-2. **Project operations** — onboarding, task orchestration, reporting  
-3. **AI voice agents** — inbound, booking, FAQ  
-4. **RevOps & admin** — pipeline hygiene, routing, follow-ups  
-5. **Website builds** — public layer wired into the OS  
-6. **Social automations** — draft, approve, publish  
+### Local mock mode
 
-## People
+Set `REVIVEBOT_MOCK_EXTERNALS=true` to stub Yoco, SMS Portal, and QStash publish (still requires Supabase + `PHONE_ENCRYPTION_KEY` for a full dispatch).
 
-- **Owner (PiB):** Peet Stander  
-- **Director / Humanaut admin:** Stean van Wyk (`stean@partnersinbiz.online`)
+## POPIA notes
 
-## Branching
-
-- Default branch: `main`  
-- For Partners-in-Biz app repos: feature PRs target `development`, then promote `development` → `main` after approve. When `development` does not exist yet, open against `main`.
-
-## Getting started
-
-Static files. No package install.
-
-1. Clone: `git clone https://github.com/Partners-in-Biz/humanaut.git`
-2. Open `index.html` or serve the folder: `python3 -m http.server 4173`
-3. Vercel: import the GitHub repo, Framework Preset **Other**, output directory empty / root. `vercel.json` enables clean URLs (`/services`, `/process`, `/about`, `/contact`).
-
-CTA everywhere: **Book a discovery call** → https://calendly.com/stean-humanautai/30min
-
-## Links
-
-- Live marketing site: https://humanautai.com/
-- Platform org: https://partnersinbiz.online (slug `humanaut-ai`)
+Phone numbers are encrypted at rest with AES-256-GCM (`PHONE_ENCRYPTION_KEY`). Only `popia_opt_in = true` leads are contacted. Plaintext phones never leave the server except to SMS Portal at send time.
