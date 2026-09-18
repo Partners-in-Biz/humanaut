@@ -118,6 +118,9 @@ export function ConnectForm({
               Test ping
             </Button>
           </div>
+          {ping ? (
+            <pre className="overflow-auto rounded-lg border border-border bg-card p-3 font-mono text-xs">{ping}</pre>
+          ) : null}
         </form>
       </TabsContent>
 

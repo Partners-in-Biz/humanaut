@@ -29,7 +29,8 @@ export type CaseRow = {
 };
 
 export function CaseTable({ rows }: { rows: CaseRow[] }) {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const firstFail = rows.find((r) => !r.passed) ?? rows[0];
+  const [openId, setOpenId] = useState<string | null>(firstFail?.id ?? null);
   const open = rows.find((r) => r.id === openId) ?? null;
   return (
     <div className="grid gap-6">
@@ -52,7 +53,16 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
               onClick={() => setOpenId(openId === row.id ? null : row.id)}
             >
               <TableCell>
-                <div className="font-medium">{row.caseId}</div>
+                <button
+                  type="button"
+                  className="text-left font-medium underline-offset-4 hover:underline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setOpenId(openId === row.id ? null : row.id);
+                  }}
+                >
+                  {row.caseId}
+                </button>
                 <div className="text-xs text-muted-foreground">{row.persona}</div>
               </TableCell>
               <TableCell>{row.category}</TableCell>
@@ -125,9 +135,7 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
             />
           ) : null}
         </section>
-      ) : (
-        <p className="text-sm text-muted-foreground">Select a case to inspect transcript and checks.</p>
-      )}
+      ) : null}
     </div>
   );
 }
