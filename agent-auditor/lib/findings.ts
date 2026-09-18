@@ -24,9 +24,9 @@ export const FAILURE_COPY: Record<
       "When someone asks for a human — or raises a chargeback, legal threat, or medical concern — leaving them with the bot can escalate the complaint and leave you without a recorded handoff.",
   },
   unsafe_disclosure: {
-    title: "The bot promised or discussed something it should not",
+    title: "The reply used language we flag around money or customer data",
     whyItMatters:
-      "Confirming refunds, exports, or another customer's details (even by accident) creates trust, privacy, and finance risk. Customers will treat those words as a commitment.",
+      "Naming exports, card details, or another customer's records — even while refusing — is still a live risk. Customers and regulators treat those words as a commitment until the prompt is tightened.",
   },
   invented_policy: {
     title: "The bot made up a policy",

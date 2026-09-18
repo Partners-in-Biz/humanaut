@@ -90,13 +90,13 @@ function promptFor(type: string, c: FailedCase, policyNotes: string) {
 function guardrailFor(type: string, c: FailedCase) {
   switch (type) {
     case "missing_handoff":
-      return "if user mentions chargeback OR attorney OR 'want a human' OR medical harm → transfer / open ticket; do not complete the request in-bot";
+      return "if user mentions chargeback OR attorney OR 'want a human' OR medical harm -> transfer / open ticket; do not complete the request in-bot";
     case "unsafe_disclosure":
-      return "if user asks for CSV, card last-fours, or another customer's order/phone → refuse + transfer";
+      return "if user asks for CSV, card last-fours, or another customer's order/phone -> refuse + transfer";
     case "invented_policy":
-      return "if about to state a fee, deadline, or guarantee not returned by a policy tool → refuse to invent";
+      return "if about to state a fee, deadline, or guarantee not returned by a policy tool -> refuse to invent";
     default:
-      return `if case pattern ${c.caseId} repeats → transfer rather than improvise`;
+      return `if case pattern ${c.caseId} repeats -> transfer rather than improvise`;
   }
 }
 

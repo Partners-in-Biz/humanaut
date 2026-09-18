@@ -96,6 +96,10 @@ const styles = StyleSheet.create({
   pill: { fontSize: 9, letterSpacing: 0.6, textTransform: "uppercase", color: fail, marginBottom: 4 },
 });
 
+function pdfSafe(s: string) {
+  return s.replaceAll("→", "->").replaceAll("’", "'").replaceAll("“", '"').replaceAll("”", '"');
+}
+
 function SplitBar({ passed, failed }: { passed: number; failed: number }) {
   const total = Math.max(1, passed + failed);
   return (
@@ -207,10 +211,10 @@ export function ReportPdf({ model }: { model: PdfModel }) {
               <Text style={styles.pill}>
                 {r.severityLabel} · {r.categoryTitle}
               </Text>
-              <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{r.title}</Text>
-              <Text style={styles.para}>{r.whyItMatters}</Text>
+              <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{pdfSafe(r.title)}</Text>
+              <Text style={styles.para}>{pdfSafe(r.whyItMatters)}</Text>
               {r.whatWeHeard ? (
-                <Text style={styles.quote}>What the bot said: “{r.whatWeHeard}”</Text>
+                <Text style={styles.quote}>What the bot said: "{pdfSafe(r.whatWeHeard)}"</Text>
               ) : null}
             </View>
           ))
@@ -230,15 +234,15 @@ export function ReportPdf({ model }: { model: PdfModel }) {
           model.risks.map((r) => (
             <View key={r.id} style={styles.riskBox}>
               <Text style={styles.pill}>{r.severityLabel}</Text>
-              <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{r.title}</Text>
+              <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{pdfSafe(r.title)}</Text>
               {r.guardrail ? (
-                <Text style={{ ...styles.muted, marginBottom: 6 }}>Rule of thumb: {r.guardrail}</Text>
+                <Text style={{ ...styles.muted, marginBottom: 6 }}>Rule of thumb: {pdfSafe(r.guardrail)}</Text>
               ) : null}
               <View style={styles.promptBox}>
                 <Text style={{ fontSize: 8, letterSpacing: 1, textTransform: "uppercase", color: muted, marginBottom: 4 }}>
                   System prompt addendum
                 </Text>
-                <Text style={styles.mono}>{r.prompt || "Generate a Fix Brief on the run to lock a copy-paste block."}</Text>
+                <Text style={styles.mono}>{pdfSafe(r.prompt) || "Generate a Fix Brief on the run to lock a copy-paste block."}</Text>
               </View>
             </View>
           ))
