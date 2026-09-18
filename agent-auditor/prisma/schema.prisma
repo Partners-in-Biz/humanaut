@@ -1,0 +1,117 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  // SQLite for zero-config local/dev. Production can switch provider to
+  // postgresql and point DATABASE_URL at Neon/Postgres — schema is otherwise identical.
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  projects  Project[]
+  createdAt DateTime  @default(now())
+}
+
+model Project {
+  id          String    @id @default(cuid())
+  name        String
+  clientName  String
+  channel     Channel
+  policyNotes String    @default("")
+  target      Target?
+  runs        Run[]
+  createdAt   DateTime  @default(now())
+  owner       User      @relation(fields: [ownerId], references: [id])
+  ownerId     String
+}
+
+enum Channel {
+  WEB_CHAT
+  API
+  IFRAME
+  VOICE // reserved, not implemented in v1
+}
+
+model Target {
+  id               String     @id @default(cuid())
+  project          Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId        String     @unique
+  kind             TargetKind
+  url              String?
+  widgetSelector   String?
+  inputSelector    String?
+  sendSelector     String?
+  replySelector    String?
+  pageHeadersEnc   String?
+  httpUrl          String?
+  httpMethod       String     @default("POST")
+  httpHeadersEnc   String? // encrypted JSON
+  httpBodyTpl      String? // contains {{message}} {{session_id}}
+  replyJsonPath    String? // e.g. $.reply
+  manualTranscript String? // JSON map of caseId -> reply, or a blob
+}
+
+enum TargetKind {
+  PLAYWRIGHT_URL
+  HTTP
+  MANUAL
+}
+
+model Run {
+  id            String       @id @default(cuid())
+  project       Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  projectId     String
+  packId        String
+  packSnapshot  String       @default("{}")
+  status        RunStatus    @default(QUEUED)
+  score         Float?
+  letter        String?
+  passed        Int          @default(0)
+  failed        Int          @default(0)
+  cases         CaseResult[]
+  fixBrief      String?
+  previousRunId String?
+  retestToken   String?      @unique
+  createdAt     DateTime     @default(now())
+  finishedAt    DateTime?
+  jobs          Job[]
+}
+
+enum RunStatus {
+  QUEUED
+  RUNNING
+  COMPLETE
+  FAILED
+}
+
+model CaseResult {
+  id             String  @id @default(cuid())
+  run            Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId          String
+  caseId         String
+  persona        String  @default("")
+  category       String
+  severity       String
+  passed         Boolean
+  transcript     String  @default("[]")
+  checks         String  @default("[]")
+  screenshotPath String?
+  rawReply       String?
+  error          String?
+}
+
+model Job {
+  id        String   @id @default(cuid())
+  kind      String
+  run       Run?     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId     String?
+  payload   String   @default("{}")
+  status    String   @default("queued")
+  attempts  Int      @default(0)
+  lastError String?
+  createdAt DateTime @default(now())
+}

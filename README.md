@@ -52,9 +52,17 @@ Service pillars:
 - Default branch: `main`  
 - For Partners-in-Biz app repos: feature PRs target `development`, then promote `development` → `main` after approve. When `development` does not exist yet, open against `main`.
 
-## Getting started
+## Agent Auditor
 
-Static files. No package install.
+Customer-facing agent mystery-shop dashboard lives in [`agent-auditor/`](./agent-auditor). It is a separate Next.js app so this marketing site can stay static.
+
+```bash
+cd agent-auditor
+cp .env.example .env
+npm install
+npx prisma db push
+npm run dev
+```
 
 1. Clone: `git clone https://github.com/Partners-in-Biz/humanaut.git`
 2. Open `index.html` or serve the folder: `python3 -m http.server 4173`
