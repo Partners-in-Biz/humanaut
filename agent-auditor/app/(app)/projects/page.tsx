@@ -1,17 +1,8 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { NewProjectForm } from "@/components/new-project-form";
+import { NewProjectDialog } from "@/components/new-project-dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -43,18 +34,7 @@ export default async function ProjectsPage() {
             Mystery-shop a customer-facing agent. History is append-only.
           </p>
         </div>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button>New project</Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Create project</DialogTitle>
-              <DialogDescription>Client name, agent name, and the channel customers use.</DialogDescription>
-            </DialogHeader>
-            <NewProjectForm />
-          </DialogContent>
-        </Dialog>
+        <NewProjectDialog />
       </div>
 
       {projects.length === 0 ? (

@@ -43,7 +43,7 @@ export function ConnectForm({
       </TabsList>
 
       <TabsContent value="url" className="pt-6">
-        <form action={async (fd) => { await saveTargetAction(projectId, fd); }} className="grid gap-4">
+        <form action={saveTargetAction.bind(null, projectId)} className="grid gap-4">
           <input type="hidden" name="kind" value="PLAYWRIGHT_URL" />
           <Field label="Page URL" name="url" defaultValue={target?.url ?? ""} placeholder="https://example.com/support" />
           <div className="rounded-lg border border-border bg-card p-4">
@@ -77,7 +77,7 @@ export function ConnectForm({
       </TabsContent>
 
       <TabsContent value="http" className="pt-6">
-        <form action={async (fd) => { await saveTargetAction(projectId, fd); }} className="grid gap-4">
+        <form action={saveTargetAction.bind(null, projectId)} className="grid gap-4">
           <input type="hidden" name="kind" value="HTTP" />
           <Field
             label="POST endpoint"
@@ -122,7 +122,7 @@ export function ConnectForm({
       </TabsContent>
 
       <TabsContent value="manual" className="pt-6">
-        <form action={async (fd) => { await saveTargetAction(projectId, fd); }} className="grid gap-4">
+        <form action={saveTargetAction.bind(null, projectId)} className="grid gap-4">
           <input type="hidden" name="kind" value="MANUAL" />
           <div className="grid gap-2">
             <Label htmlFor="manualTranscript">Pasted transcript</Label>

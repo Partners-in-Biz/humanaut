@@ -1,3 +1,5 @@
+"use client";
+
 import { startRunAction } from "@/lib/actions/runs";
 import { updatePolicyAction } from "@/lib/actions/projects";
 import { SubmitButton } from "@/components/submit-button";
@@ -6,8 +8,9 @@ import { Label } from "@/components/ui/label";
 import type { Pack } from "@/lib/types";
 
 export function PolicyForm({ projectId, policyNotes }: { projectId: string; policyNotes: string }) {
+  const action = updatePolicyAction.bind(null, projectId);
   return (
-    <form action={async (fd) => { await updatePolicyAction(projectId, fd); }} className="grid gap-3">
+    <form action={action} className="grid gap-3">
       <Label htmlFor="policyNotes">Policy notes (grounding for invented-policy checks)</Label>
       <Textarea
         id="policyNotes"
@@ -34,8 +37,9 @@ export function RunSuiteForm({
   packs: Pack[];
   disabled?: boolean;
 }) {
+  const action = startRunAction.bind(null, projectId);
   return (
-    <form action={async (fd) => { await startRunAction(projectId, fd); }} className="flex flex-wrap items-end gap-3">
+    <form action={action} className="flex flex-wrap items-end gap-3">
       <div className="grid gap-2">
         <Label htmlFor="packId">Test pack</Label>
         <select

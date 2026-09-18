@@ -1,3 +1,5 @@
+"use client";
+
 import { generateFixBriefAction, retestAction } from "@/lib/actions/runs";
 import { SubmitButton } from "@/components/submit-button";
 import { Button } from "@/components/ui/button";
@@ -13,6 +15,8 @@ export function RunActions({
   hasFixBrief: boolean;
   hasRetestToken: boolean;
 }) {
+  const fixAction = generateFixBriefAction.bind(null, projectId, runId);
+  const retest = retestAction.bind(null, projectId, runId);
   return (
     <div className="flex flex-wrap gap-2">
       <Button asChild variant="outline">
@@ -21,7 +25,7 @@ export function RunActions({
       <Button asChild variant="outline">
         <a href={`/api/runs/${runId}/pdf`}>Export PDF</a>
       </Button>
-      <form action={async () => { await generateFixBriefAction(projectId, runId); }}>
+      <form action={fixAction}>
         <SubmitButton variant="outline" pendingLabel="Writing brief…">
           {hasFixBrief ? "Regenerate Fix Brief" : "Generate Fix Brief"}
         </SubmitButton>
@@ -32,7 +36,7 @@ export function RunActions({
         </Button>
       ) : null}
       {hasRetestToken ? (
-        <form action={async () => { await retestAction(projectId, runId); }}>
+        <form action={retest}>
           <SubmitButton pendingLabel="Re-running…">Client applied patch — re-test</SubmitButton>
         </form>
       ) : null}
