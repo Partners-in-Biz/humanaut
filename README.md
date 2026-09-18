@@ -66,7 +66,7 @@ npm run dev
 
 1. Clone: `git clone https://github.com/Partners-in-Biz/humanaut.git`
 2. Open `index.html` or serve the folder: `python3 -m http.server 4173`
-3. Vercel: import the GitHub repo, Framework Preset **Other**, output directory empty / root. `vercel.json` enables clean URLs (`/services`, `/process`, `/about`, `/contact`).
+3. Vercel: import the GitHub repo, Framework Preset **Other**, output directory empty / root. Root `vercel.json` pins that (no install/build) so the nested Next app in `agent-auditor/` is not auto-detected. `.vercelignore` keeps `agent-auditor/` out of the marketing deploy. Clean URLs: `/services`, `/process`, `/about`, `/contact`. To host Agent Auditor, create a second Vercel project with Root Directory `agent-auditor` and set `DATABASE_URL`, `OPERATOR_PASSWORD`, and `ENCRYPTION_KEY`.
 
 CTA everywhere: **Book a discovery call** → https://calendly.com/stean-humanautai/30min
 
