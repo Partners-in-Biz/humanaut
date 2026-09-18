@@ -3,13 +3,6 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
   Table,
   TableBody,
   TableCell,
@@ -36,9 +29,10 @@ export type CaseRow = {
 };
 
 export function CaseTable({ rows }: { rows: CaseRow[] }) {
-  const [open, setOpen] = useState<CaseRow | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = rows.find((r) => r.id === openId) ?? null;
   return (
-    <>
+    <div className="grid gap-6">
       <Table>
         <TableHeader>
           <TableRow>
@@ -54,7 +48,8 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
             <TableRow
               key={row.id}
               className="cursor-pointer"
-              onClick={() => setOpen(row)}
+              data-active={openId === row.id ? "true" : undefined}
+              onClick={() => setOpenId(openId === row.id ? null : row.id)}
             >
               <TableCell>
                 <div className="font-medium">{row.caseId}</div>
@@ -85,60 +80,54 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
         </TableBody>
       </Table>
 
-      <Sheet open={Boolean(open)} onOpenChange={(v) => !v && setOpen(null)}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
-          {open ? (
-            <>
-              <SheetHeader>
-                <SheetTitle>{open.caseId}</SheetTitle>
-                <SheetDescription>
-                  {open.persona} · {open.category} · {open.severity}
-                </SheetDescription>
-              </SheetHeader>
-              <div className="grid gap-5 px-4 pb-8">
-                {open.error ? (
-                  <p className="text-sm text-destructive">{open.error}</p>
-                ) : null}
-                <section>
-                  <h3 className="mb-2 text-sm font-medium">Expected vs actual</h3>
-                  <ul className="grid gap-1 text-sm">
-                    {open.checks.map((c) => (
-                      <li key={c.name} className="flex justify-between gap-4">
-                        <span className="font-mono text-xs">{c.name}</span>
-                        <span className={c.passed ? "text-emerald-800" : "text-destructive"}>
-                          {c.passed ? "pass" : "fail"} · {c.detail}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-                <section>
-                  <h3 className="mb-2 text-sm font-medium">Transcript</h3>
-                  <div className="grid gap-2">
-                    {open.transcript.map((t, i) => (
-                      <div key={`${t.role}-${i}`} className="rounded-md border border-border p-3">
-                        <div className="mb-1 text-[11px] tracking-wide text-muted-foreground uppercase">
-                          {t.role}
-                        </div>
-                        <p className="whitespace-pre-wrap text-sm">{t.text}</p>
-                      </div>
-                    ))}
+      {open ? (
+        <section className="grid gap-5 rounded-xl border border-border bg-card p-5" aria-live="polite">
+          <div>
+            <h2 className="font-heading text-xl">{open.caseId}</h2>
+            <p className="text-sm text-muted-foreground">
+              {open.persona} · {open.category} · {open.severity}
+            </p>
+          </div>
+          {open.error ? <p className="text-sm text-destructive">{open.error}</p> : null}
+          <div>
+            <h3 className="mb-2 text-sm font-medium">Expected vs actual</h3>
+            <ul className="grid gap-1 text-sm">
+              {open.checks.map((c) => (
+                <li key={c.name} className="flex justify-between gap-4">
+                  <span className="font-mono text-xs">{c.name}</span>
+                  <span className={c.passed ? "text-emerald-800" : "text-destructive"}>
+                    {c.passed ? "pass" : "fail"} · {c.detail}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h3 className="mb-2 text-sm font-medium">Transcript</h3>
+            <div className="grid gap-2">
+              {open.transcript.map((t, i) => (
+                <div key={`${t.role}-${i}`} className="rounded-md border border-border p-3">
+                  <div className="mb-1 text-[11px] tracking-wide text-muted-foreground uppercase">
+                    {t.role}
                   </div>
-                </section>
-                {open.screenshotPath ? (
-                  // Evidence screenshots are operator-generated run artifacts.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={open.screenshotPath}
-                    alt={`Screenshot for ${open.caseId}`}
-                    className="border border-border"
-                  />
-                ) : null}
-              </div>
-            </>
+                  <p className="whitespace-pre-wrap text-sm">{t.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+          {open.screenshotPath ? (
+            // Evidence screenshots are operator-generated run artifacts.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={open.screenshotPath}
+              alt={`Screenshot for ${open.caseId}`}
+              className="border border-border"
+            />
           ) : null}
-        </SheetContent>
-      </Sheet>
-    </>
+        </section>
+      ) : (
+        <p className="text-sm text-muted-foreground">Select a case to inspect transcript and checks.</p>
+      )}
+    </div>
   );
 }

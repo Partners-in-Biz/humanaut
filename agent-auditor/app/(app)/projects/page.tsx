@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
-import { NewProjectDialog } from "@/components/new-project-dialog";
+import { NewProjectButton } from "@/components/new-project-dialog";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -34,7 +34,7 @@ export default async function ProjectsPage() {
             Mystery-shop a customer-facing agent. History is append-only.
           </p>
         </div>
-        <NewProjectDialog />
+        <NewProjectButton />
       </div>
 
       {projects.length === 0 ? (

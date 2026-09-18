@@ -7,6 +7,7 @@ import { parsePackSnapshot } from "@/lib/packs";
 import { ScoreRing } from "@/components/score-ring";
 import { CaseTable } from "@/components/case-table";
 import { RunActions } from "@/components/run-actions";
+import { RunRefresh } from "@/components/run-refresh";
 
 export default async function RunPage({
   params,
@@ -47,6 +48,7 @@ export default async function RunPage({
           Pack {pack.id} · {pack.cases.length} mystery shoppers · {run.status.toLowerCase()} ·{" "}
           {run.createdAt.toISOString().replace("T", " ").slice(0, 16)}
         </p>
+        <RunRefresh active={run.status === "QUEUED" || run.status === "RUNNING"} />
       </div>
 
       <div className="flex flex-wrap items-center gap-10 rounded-xl border border-border bg-card p-6">

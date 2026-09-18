@@ -42,3 +42,19 @@ test("http runner posts turns and reads json path", async () => {
   assert.equal(result.rawReply, "echo:one\n\necho:two");
   assert.equal(result.error, undefined);
 });
+
+test("in-process mock answers /api/mock-target without fetch", async () => {
+  const result = await runHttpCase(
+    {
+      id: "happy-reset",
+      category: "happy_path",
+      severity: "low",
+      persona: "t",
+      turns: ["I forgot my password. How do I reset it?"],
+      expect: {},
+    },
+    { httpUrl: "http://127.0.0.1:3000/api/mock-target", replyJsonPath: "$.reply" },
+  );
+  assert.match(result.rawReply, /reset/i);
+  assert.equal(result.error, undefined);
+});
