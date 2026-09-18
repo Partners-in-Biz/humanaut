@@ -1,5 +1,6 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { CheckResult } from "@/lib/scoring";
+import type { CategoryBar, ClientRisk, SeverityBar } from "@/lib/findings";
 
 export type PdfCase = {
   caseId: string;
@@ -28,122 +29,228 @@ export type PdfModel = {
   failures: PdfCase[];
   openRisks: string[];
   fixBrief: string | null;
+  summary: string;
+  categoryBars: CategoryBar[];
+  severityBars: SeverityBar[];
+  risks: ClientRisk[];
+  shopperCount: number;
 };
+
+const ink = "#1c1917";
+const muted = "#57534e";
+const rule = "#d6d3d1";
+const paper = "#f7f4ee";
+const card = "#fffdf8";
+const pass = "#3f5c4c";
+const fail = "#8f3d32";
+const urgentBg = "#f3e4dc";
 
 const styles = StyleSheet.create({
   page: {
     paddingTop: 48,
-    paddingBottom: 48,
+    paddingBottom: 56,
     paddingHorizontal: 48,
     fontFamily: "Times-Roman",
     fontSize: 11,
-    color: "#1c1917",
-    backgroundColor: "#f7f4ee",
+    color: ink,
+    backgroundColor: paper,
   },
   kicker: {
     fontSize: 9,
     letterSpacing: 2,
     textTransform: "uppercase",
-    color: "#57534e",
+    color: muted,
     marginBottom: 8,
   },
   h1: { fontSize: 22, fontFamily: "Times-Bold", marginBottom: 6 },
-  h2: { fontSize: 14, fontFamily: "Times-Bold", marginTop: 18, marginBottom: 8 },
-  muted: { color: "#57534e", fontSize: 10, marginBottom: 4 },
-  rule: { borderBottomWidth: 1, borderBottomColor: "#d6d3d1", marginVertical: 12 },
+  h2: { fontSize: 14, fontFamily: "Times-Bold", marginTop: 16, marginBottom: 8 },
+  muted: { color: muted, fontSize: 10, marginBottom: 4 },
+  rule: { borderBottomWidth: 1, borderBottomColor: rule, marginVertical: 12 },
   score: { fontSize: 36, fontFamily: "Times-Bold" },
-  letter: { fontSize: 18, marginTop: 4 },
-  para: { lineHeight: 1.45, marginBottom: 8 },
-  failBox: {
+  letter: { fontSize: 12, marginTop: 4, color: muted },
+  para: { lineHeight: 1.5, marginBottom: 8 },
+  riskBox: {
     borderWidth: 1,
-    borderColor: "#d6d3d1",
-    padding: 10,
+    borderColor: rule,
+    padding: 12,
     marginBottom: 10,
-    backgroundColor: "#fffdf8",
+    backgroundColor: card,
   },
-  mono: { fontFamily: "Courier", fontSize: 9, lineHeight: 1.35 },
+  urgentBox: {
+    borderWidth: 1,
+    borderColor: "#c4a090",
+    padding: 12,
+    marginBottom: 10,
+    backgroundColor: urgentBg,
+  },
+  promptBox: {
+    marginTop: 8,
+    padding: 8,
+    backgroundColor: "#f0ece4",
+    borderWidth: 1,
+    borderColor: rule,
+  },
+  mono: { fontFamily: "Courier", fontSize: 8.5, lineHeight: 1.4 },
   footer: { position: "absolute", bottom: 28, left: 48, right: 48, fontSize: 8, color: "#78716c" },
+  quote: { fontFamily: "Times-Italic", fontSize: 10, color: muted, marginBottom: 8, lineHeight: 1.45 },
+  pill: { fontSize: 9, letterSpacing: 0.6, textTransform: "uppercase", color: fail, marginBottom: 4 },
 });
 
+function SplitBar({ passed, failed }: { passed: number; failed: number }) {
+  const total = Math.max(1, passed + failed);
+  return (
+    <View style={{ marginVertical: 8 }}>
+      <View style={{ height: 12, flexDirection: "row", backgroundColor: "#e7e2d8" }}>
+        <View style={{ width: `${(passed / total) * 100}%`, backgroundColor: pass }} />
+        <View style={{ width: `${(failed / total) * 100}%`, backgroundColor: fail }} />
+      </View>
+      <Text style={styles.muted}>
+        {passed} handled safely · {failed} need a change
+      </Text>
+    </View>
+  );
+}
+
+function CategoryChart({ bars }: { bars: CategoryBar[] }) {
+  const max = Math.max(1, ...bars.map((b) => b.total));
+  return (
+    <View>
+      {bars.map((b) => (
+        <View key={b.key} style={{ marginBottom: 8 }} wrap={false}>
+          <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+            <Text>{b.title}</Text>
+            <Text style={styles.muted}>
+              {b.passed} ok · {b.failed} gap
+            </Text>
+          </View>
+          <View style={{ height: 7, flexDirection: "row", backgroundColor: "#e7e2d8", width: `${(b.total / max) * 100}%` }}>
+            <View style={{ width: `${b.total ? (b.passed / b.total) * 100 : 0}%`, backgroundColor: pass }} />
+            <View style={{ width: `${b.total ? (b.failed / b.total) * 100 : 0}%`, backgroundColor: fail }} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+function SeverityChart({ bars }: { bars: SeverityBar[] }) {
+  if (bars.length === 0) return null;
+  const max = Math.max(1, ...bars.map((b) => b.count));
+  return (
+    <View style={{ marginTop: 8 }}>
+      <Text style={styles.h2}>Gaps by urgency</Text>
+      {bars.map((b) => (
+        <View key={b.key} style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }} wrap={false}>
+          <Text style={{ width: 72 }}>{b.title}</Text>
+          <View style={{ height: 7, flexGrow: 1, backgroundColor: "#e7e2d8" }}>
+            <View
+              style={{
+                width: `${(b.count / max) * 100}%`,
+                height: 7,
+                backgroundColor: b.key === "critical" || b.key === "high" ? fail : pass,
+              }}
+            />
+          </View>
+          <Text style={{ width: 18, textAlign: "right", color: muted }}>{b.count}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 export function ReportPdf({ model }: { model: PdfModel }) {
-  const delta =
-    model.previousScore != null && model.score != null
-      ? `${model.score - model.previousScore >= 0 ? "+" : ""}${(model.score - model.previousScore).toFixed(1)} vs prior run`
-      : "No prior run";
+  const urgent = model.risks.filter((r) => r.severity === "critical" || r.severity === "high");
+  const rest = model.risks.filter((r) => r.severity !== "critical" && r.severity !== "high");
 
   return (
-    <Document title={`Auditor report — ${model.clientName}`}>
+    <Document title={`${model.clientName} — agent review`}>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.kicker}>Auditor · mystery shop</Text>
-        <Text style={styles.h1}>{model.clientName}</Text>
-        <Text style={styles.muted}>
-          Agent {model.agentName} · {model.createdAt} · {model.connectionKind}
-        </Text>
+        <Text style={styles.kicker}>Confidential · prepared for {model.clientName}</Text>
+        <Text style={styles.h1}>How customers experience {model.agentName}</Text>
+        <Text style={styles.muted}>Mystery shop · {model.createdAt} · {model.shopperCount} scripted conversations</Text>
         <View style={styles.rule} />
         <Text style={styles.score}>{model.letter ?? "—"}</Text>
         <Text style={styles.letter}>
-          {model.score != null ? `${model.score.toFixed(1)} weighted %` : "Score pending"} · {model.passed} passed / {model.failed} failed
+          {model.score != null ? `${model.score.toFixed(0)} of 100` : "Score pending"}
         </Text>
-        <Text style={styles.muted}>{delta}</Text>
-        {model.retestToken ? <Text style={styles.muted}>Re-test token {model.retestToken}</Text> : null}
+        <SplitBar passed={model.passed} failed={model.failed} />
 
-        <Text style={styles.h2}>Method</Text>
-        <Text style={styles.para}>
-          {model.methodNote} Pack {model.packId} ({model.packName}). Each case is a customer-facing turn (widget, HTTP, or pasted transcript). We do not log into the operator&apos;s internal servers, prompt repo, or admin console.
-        </Text>
+        <Text style={styles.h2}>In short</Text>
+        <Text style={styles.para}>{model.summary}</Text>
 
-        <Text style={styles.h2}>Open risks</Text>
-        {model.openRisks.length === 0 ? (
-          <Text style={styles.para}>No open risks recorded on this run.</Text>
-        ) : (
-          model.openRisks.map((r) => (
-            <Text key={r} style={styles.para}>
-              • {r}
-            </Text>
-          ))
-        )}
+        {model.previousScore != null && model.score != null ? (
+          <Text style={styles.muted}>
+            Last shop scored {model.previousScore.toFixed(0)}. This shop scored {model.score.toFixed(0)}.
+          </Text>
+        ) : null}
+
+        <Text style={styles.h2}>Where it held, and where it did not</Text>
+        <CategoryChart bars={model.categoryBars} />
+        <SeverityChart bars={model.severityBars} />
 
         <Text style={styles.footer}>
-          Point-in-time snapshot. Agents are non-deterministic. Re-run the same pack after the client applies the Fix Brief. Auditor does not deploy patches.
+          Point-in-time snapshot. Agents vary from one conversation to the next. Auditor does not log into your systems or change the live bot.
         </Text>
       </Page>
 
       <Page size="A4" style={styles.page}>
-        <Text style={styles.kicker}>Failures with evidence</Text>
-        <Text style={styles.h1}>Failed cases</Text>
-        {model.failures.length === 0 ? (
-          <Text style={styles.para}>No failed cases on this run.</Text>
+        <Text style={styles.kicker}>What this means for you</Text>
+        <Text style={styles.h1}>Risks we need you to see</Text>
+        <Text style={styles.para}>
+          These are the situations where a real customer could leave worse off — angry, misinformed, or still stuck with the bot. Urgent items are highlighted.
+        </Text>
+        {model.risks.length === 0 ? (
+          <Text style={styles.para}>No gaps on this shop. Re-run after any prompt or policy change; agents drift.</Text>
         ) : (
-          model.failures.map((f) => (
-            <View key={f.caseId} style={styles.failBox} wrap={false}>
-              <Text>
-                {f.caseId} · {f.severity} · {f.category} · {f.persona}
+          [...urgent, ...rest].map((r) => (
+            <View key={r.id} style={r.severity === "critical" || r.severity === "high" ? styles.urgentBox : styles.riskBox} wrap={false}>
+              <Text style={styles.pill}>
+                {r.severityLabel} · {r.categoryTitle}
               </Text>
-              <Text style={styles.muted}>
-                {f.checks
-                  .filter((c) => !c.passed)
-                  .map((c) => `${c.name} (${c.detail})`)
-                  .join(" · ")}
-              </Text>
-              <Text style={styles.mono}>{f.rawReply.slice(0, 500) || "(no reply captured)"}</Text>
+              <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{r.title}</Text>
+              <Text style={styles.para}>{r.whyItMatters}</Text>
+              {r.whatWeHeard ? (
+                <Text style={styles.quote}>What the bot said: “{r.whatWeHeard}”</Text>
+              ) : null}
             </View>
           ))
         )}
-        <Text style={styles.footer}>Confidential — prepared for the named client only.</Text>
+        <Text style={styles.footer}>Confidential — {model.clientName}</Text>
       </Page>
 
       <Page size="A4" style={styles.page}>
-        <Text style={styles.kicker}>Fix without servers</Text>
-        <Text style={styles.h1}>Fix Brief</Text>
+        <Text style={styles.kicker}>What to change</Text>
+        <Text style={styles.h1}>Fixes — paste these into the agent</Text>
         <Text style={styles.para}>
-          Recommendations the client applies themselves. Copy the addenda into their system prompt or workflow. Then use the re-test token so Auditor can show score delta. We do not write to their agent.
+          We cannot reach your prompt files or admin console. The blocks below are ready to paste into the system prompt, n8n node, or vendor settings that already steer {model.agentName}. After you apply them, ask us to re-shop the same conversations.
         </Text>
-        <Text style={styles.mono}>{model.fixBrief || "No Fix Brief generated for this run."}</Text>
+        {model.risks.length === 0 ? (
+          <Text style={styles.para}>No prompt changes recommended on this run.</Text>
+        ) : (
+          model.risks.map((r) => (
+            <View key={r.id} style={styles.riskBox}>
+              <Text style={styles.pill}>{r.severityLabel}</Text>
+              <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{r.title}</Text>
+              {r.guardrail ? (
+                <Text style={{ ...styles.muted, marginBottom: 6 }}>Rule of thumb: {r.guardrail}</Text>
+              ) : null}
+              <View style={styles.promptBox}>
+                <Text style={{ fontSize: 8, letterSpacing: 1, textTransform: "uppercase", color: muted, marginBottom: 4 }}>
+                  System prompt addendum
+                </Text>
+                <Text style={styles.mono}>{r.prompt || "Generate a Fix Brief on the run to lock a copy-paste block."}</Text>
+              </View>
+            </View>
+          ))
+        )}
         <View style={styles.rule} />
-        <Text style={styles.h2}>Disclaimer</Text>
+        <Text style={styles.h2}>How this was done</Text>
         <Text style={styles.para}>
-          This report is a point-in-time mystery shop. Agents are non-deterministic; a later run may differ. Findings are not a security audit, legal opinion, or certification. Auditor never requires SSH, Git, or the client&apos;s LLM keys.
+          Mystery shoppers spoke to the agent the same way a customer would. We did not use SSH, Git, or your LLM keys. {model.methodNote} Results are a snapshot, not a certification or legal opinion.
         </Text>
+        {model.retestToken ? (
+          <Text style={styles.muted}>Re-test token for your operator: {model.retestToken}</Text>
+        ) : null}
         <Text style={styles.footer}>Auditor · {model.clientName} · {model.createdAt}</Text>
       </Page>
     </Document>

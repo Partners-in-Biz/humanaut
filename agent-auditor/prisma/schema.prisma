@@ -74,6 +74,7 @@ model Run {
   failed        Int          @default(0)
   cases         CaseResult[]
   fixBrief      String?
+  fixItems      String?
   previousRunId String?
   retestToken   String?      @unique
   createdAt     DateTime     @default(now())

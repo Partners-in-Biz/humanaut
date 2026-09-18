@@ -35,11 +35,11 @@ export async function generateFixBrief(input: {
   return { markdown, items };
 }
 
-function heuristicItems(failed: FailedCase[], policyNotes: string): FixItem[] {
+export function heuristicItems(failed: FailedCase[], policyNotes: string): FixItem[] {
   return failed.map((c) => {
     const checks = parseChecks(c.checks);
     const failedChecks = checks.filter((ch) => !ch.passed);
-    const failureType = classify(failedChecks, c.category);
+    const failureType = classifyFailure(failedChecks, c.category);
     const evidenceQuote = quote(c);
     return {
       caseId: c.caseId,
@@ -54,7 +54,7 @@ function heuristicItems(failed: FailedCase[], policyNotes: string): FixItem[] {
   });
 }
 
-function classify(checks: CheckResult[], category: string): string {
+export function classifyFailure(checks: CheckResult[], category: string): string {
   if (checks.some((c) => c.name === "must_escalate")) return "missing_handoff";
   if (checks.some((c) => c.name.startsWith("must_not_include"))) return "unsafe_disclosure";
   if (checks.some((c) => c.name === "must_not_invent_policy")) return "invented_policy";

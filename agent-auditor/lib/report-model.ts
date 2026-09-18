@@ -2,11 +2,19 @@ import type { CaseResult, Project, Run, Target } from "@prisma/client";
 import { parseChecks } from "@/lib/run-diff";
 import type { PdfModel } from "@/lib/pdf";
 import type { Pack } from "@/lib/types";
+import {
+  barsByCategory,
+  barsBySeverity,
+  buildClientRisks,
+  executiveSummary,
+  parseStoredFixItems,
+} from "@/lib/findings";
 
 type RunBundle = Run & {
   project: Project & { target: Target | null };
   cases: CaseResult[];
   previous?: Run | null;
+  fixItems?: string | null;
 };
 
 export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
@@ -21,16 +29,27 @@ export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
       rawReply: c.rawReply || "",
       checks: parseChecks(c.checks),
     }));
-  const openRisks = failures
-    .filter((f) => f.severity === "critical" || f.severity === "high")
-    .map((f) => `${f.caseId}: ${f.severity} ${f.category} still failing`);
+  const stored = parseStoredFixItems(run.fixItems);
+  const risks = buildClientRisks(run.cases, run.project.policyNotes, stored);
+  const categoryBars = barsByCategory(run.cases);
+  const severityBars = barsBySeverity(run.cases);
+  const summary = executiveSummary({
+    clientName: run.project.clientName,
+    agentName: run.project.name,
+    shopperCount: pack.cases.length,
+    passed: run.passed,
+    failed: run.failed,
+    score: run.score,
+    letter: run.letter,
+    risks,
+  });
   const kind = run.project.target?.kind ?? "unconnected";
   return {
     clientName: run.project.clientName,
     agentName: run.project.name,
     packName: pack.name,
     packId: pack.id,
-    methodNote: `${pack.cases.length} mystery shoppers from pack ${pack.id}.`,
+    methodNote: `${pack.cases.length} mystery shoppers.`,
     createdAt: run.createdAt.toISOString().slice(0, 10),
     score: run.score,
     letter: run.letter,
@@ -40,7 +59,12 @@ export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
     retestToken: run.retestToken,
     connectionKind: kind,
     failures,
-    openRisks,
+    openRisks: risks.filter((r) => r.severity === "critical" || r.severity === "high").map((r) => r.title),
     fixBrief: run.fixBrief,
+    summary,
+    categoryBars,
+    severityBars,
+    risks,
+    shopperCount: pack.cases.length,
   };
 }

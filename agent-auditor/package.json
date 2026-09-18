@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test lib/scoring.test.ts lib/runners/http.test.ts lib/acceptance.test.ts lib/http-suite.integration.test.ts",
+    "test": "tsx --test lib/scoring.test.ts lib/runners/http.test.ts lib/acceptance.test.ts lib/http-suite.integration.test.ts lib/findings.test.ts",
     "db:push": "prisma db push",
     "db:generate": "prisma generate",
     "worker": "tsx worker/run-suite.ts",

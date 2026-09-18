@@ -4,6 +4,7 @@ import { getSessionUser, projectForUser } from "@/lib/auth";
 import { listPacks } from "@/lib/packs";
 import { FUTURE_ADDONS } from "@/lib/extensions";
 import { PolicyForm, RunSuiteForm } from "@/components/run-controls";
+import { MiniSplit } from "@/components/run-charts";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -79,6 +80,7 @@ export default async function ProjectHome({
                 <TableHead>Pack</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Score</TableHead>
+                <TableHead>Handled</TableHead>
                 <TableHead></TableHead>
               </TableRow>
             </TableHeader>
@@ -102,6 +104,13 @@ export default async function ProjectHome({
                           {delta.toFixed(1)}
                         </span>
                       ) : null}
+                    </TableCell>
+                    <TableCell>
+                      {run.status === "COMPLETE" ? (
+                        <MiniSplit passed={run.passed} failed={run.failed} />
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Link

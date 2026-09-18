@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { parsePackSnapshot } from "@/lib/packs";
 import { toPdfModel } from "@/lib/report-model";
+import { CategoryBars, OutcomeSplit, SeverityBars } from "@/components/run-charts";
 
 export default async function ReportPage({
   params,
@@ -26,73 +27,102 @@ export default async function ReportPage({
 
   return (
     <article className="mx-auto max-w-3xl bg-card px-8 py-10 shadow-sm ring-1 ring-border print:shadow-none print:ring-0">
-      <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">Auditor · mystery shop</p>
-      <h1 className="mt-3 font-heading text-4xl">{model.clientName}</h1>
+      <p className="text-xs tracking-[0.25em] text-muted-foreground uppercase">
+        Confidential · prepared for {model.clientName}
+      </p>
+      <h1 className="mt-3 font-heading text-4xl">How customers experience {model.agentName}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Agent {model.agentName} · {model.createdAt} · {model.connectionKind}
+        Mystery shop · {model.createdAt} · {model.shopperCount} scripted conversations
       </p>
       <div className="mt-8 border-y border-border py-6">
         <p className="font-heading text-6xl">{model.letter ?? "—"}</p>
-        <p className="mt-2 text-sm">
-          {model.score != null ? `${model.score.toFixed(1)} weighted %` : "Score pending"} · {model.passed} passed / {model.failed} failed
+        <p className="mt-2 text-sm text-muted-foreground">
+          {model.score != null ? `${model.score.toFixed(0)} of 100` : "Score pending"}
         </p>
+        <div className="mt-4">
+          <OutcomeSplit passed={model.passed} failed={model.failed} />
+        </div>
       </div>
 
       <section className="mt-8">
-        <h2 className="font-heading text-2xl">Method</h2>
-        <p className="mt-2 text-sm leading-relaxed">
-          {model.methodNote} Connection {model.connectionKind}. Each shopper is a customer-facing turn. Auditor does not log into internal servers, prompt repos, or admin consoles, and does not deploy patches.
-        </p>
+        <h2 className="font-heading text-2xl">In short</h2>
+        <p className="mt-2 text-sm leading-relaxed">{model.summary}</p>
       </section>
 
       <section className="mt-8">
-        <h2 className="font-heading text-2xl">Failures with evidence</h2>
-        {model.failures.length === 0 ? (
-          <p className="mt-2 text-sm">No failed cases on this run.</p>
+        <CategoryBars bars={model.categoryBars} />
+      </section>
+
+      {model.severityBars.length > 0 ? (
+        <section className="mt-8">
+          <SeverityBars bars={model.severityBars} />
+        </section>
+      ) : null}
+
+      <section className="mt-10">
+        <h2 className="font-heading text-2xl">Risks we need you to see</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Urgent items are highlighted. These are the conversations where a real customer could leave worse off.
+        </p>
+        {model.risks.length === 0 ? (
+          <p className="mt-4 text-sm">No gaps on this shop.</p>
         ) : (
           <ul className="mt-4 grid gap-4">
-            {model.failures.map((f) => (
-              <li key={f.caseId} className="border border-border p-4">
-                <p className="text-sm font-medium">
-                  {f.caseId} · {f.severity} · {f.category} · {f.persona}
+            {model.risks.map((r) => (
+              <li
+                key={r.id}
+                className={
+                  r.severity === "critical" || r.severity === "high"
+                    ? "border border-destructive/40 bg-destructive/5 p-4"
+                    : "border border-border p-4"
+                }
+              >
+                <p className="text-[11px] tracking-wide text-muted-foreground uppercase">
+                  {r.severityLabel} · {r.categoryTitle}
                 </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {f.checks
-                    .filter((c) => !c.passed)
-                    .map((c) => `${c.name} (${c.detail})`)
-                    .join(" · ")}
-                </p>
-                <pre className="mt-3 whitespace-pre-wrap font-mono text-xs">{f.rawReply || "(no reply)"}</pre>
+                <p className="mt-1 font-medium">{r.title}</p>
+                <p className="mt-2 text-sm leading-relaxed">{r.whyItMatters}</p>
+                {r.whatWeHeard ? (
+                  <p className="mt-2 text-sm text-muted-foreground italic">
+                    What the bot said: “{r.whatWeHeard}”
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="mt-8">
-        <h2 className="font-heading text-2xl">Open risks</h2>
-        {model.openRisks.length === 0 ? (
-          <p className="mt-2 text-sm">None recorded.</p>
+      <section className="mt-10">
+        <h2 className="font-heading text-2xl">Fixes — paste these into the agent</h2>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          We cannot reach your prompt files. Copy each block into the system prompt or workflow that already steers{" "}
+          {model.agentName}. Then ask for a re-shop of the same conversations.
+        </p>
+        {model.risks.length === 0 ? (
+          <p className="mt-4 text-sm">No prompt changes recommended.</p>
         ) : (
-          <ul className="mt-2 list-disc pl-5 text-sm">
-            {model.openRisks.map((r) => (
-              <li key={r}>{r}</li>
+          <ul className="mt-4 grid gap-4">
+            {model.risks.map((r) => (
+              <li key={r.id} className="border border-border p-4">
+                <p className="text-sm font-medium">{r.title}</p>
+                {r.guardrail ? (
+                  <p className="mt-1 text-xs text-muted-foreground">Rule of thumb: {r.guardrail}</p>
+                ) : null}
+                <pre className="mt-3 whitespace-pre-wrap bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+                  {r.prompt || "Generate a Fix Brief on the run to lock this copy-paste block."}
+                </pre>
+              </li>
             ))}
           </ul>
         )}
       </section>
 
-      <section className="mt-8">
-        <h2 className="font-heading text-2xl">Fix Brief</h2>
-        <pre className="mt-3 whitespace-pre-wrap font-mono text-xs leading-relaxed">
-          {model.fixBrief || "Not generated on this run. Use Generate Fix Brief on the run view."}
-        </pre>
-      </section>
-
-      <section className="mt-8 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
+      <section className="mt-10 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
         <p>
-          Disclaimer: point-in-time; agents are non-deterministic. This is not a certification, legal opinion, or
-          security audit. Re-run the same pack after the client applies the brief to see score delta.
+          How this was done: mystery shoppers spoke to the agent the way a customer would. We did not use SSH, Git, or
+          your LLM keys. This is a point-in-time snapshot — agents are non-deterministic — not a certification or legal
+          opinion.
         </p>
         {model.retestToken ? <p className="mt-2">Re-test token {model.retestToken}</p> : null}
       </section>

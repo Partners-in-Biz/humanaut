@@ -2,6 +2,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { NewProjectButton } from "@/components/new-project-dialog";
+import { MiniSplit } from "@/components/run-charts";
 import { Badge } from "@/components/ui/badge";
 import {
   Table,
@@ -68,9 +69,12 @@ export default async function ProjectsPage() {
                   </TableCell>
                   <TableCell>
                     {last?.letter ? (
-                      <span>
-                        {last.letter} · {last.score?.toFixed(1)}%
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <span>
+                          {last.letter} · {last.score?.toFixed(1)}%
+                        </span>
+                        <MiniSplit passed={last.passed} failed={last.failed} />
+                      </div>
                     ) : (
                       <span className="text-muted-foreground">—</span>
                     )}

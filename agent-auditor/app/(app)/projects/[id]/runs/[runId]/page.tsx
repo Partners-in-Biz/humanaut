@@ -8,6 +8,14 @@ import { ScoreRing } from "@/components/score-ring";
 import { CaseTable } from "@/components/case-table";
 import { RunActions } from "@/components/run-actions";
 import { RunRefresh } from "@/components/run-refresh";
+import { CategoryBars, OutcomeSplit, SeverityBars } from "@/components/run-charts";
+import {
+  barsByCategory,
+  barsBySeverity,
+  buildClientRisks,
+  executiveSummary,
+  parseStoredFixItems,
+} from "@/lib/findings";
 
 export default async function RunPage({
   params,
@@ -36,6 +44,17 @@ export default async function RunPage({
   const pack = parsePackSnapshot(run.packSnapshot);
   const delta =
     run.score != null && previous?.score != null ? run.score - previous.score : null;
+  const risks = buildClientRisks(run.cases, run.project.policyNotes, parseStoredFixItems(run.fixItems));
+  const summary = executiveSummary({
+    clientName: run.project.clientName,
+    agentName: run.project.name,
+    shopperCount: pack.cases.length,
+    passed: run.passed,
+    failed: run.failed,
+    score: run.score,
+    letter: run.letter,
+    risks,
+  });
 
   return (
     <div className="grid gap-8">
@@ -43,33 +62,92 @@ export default async function RunPage({
         <Link href={`/projects/${id}`} className="text-xs text-muted-foreground hover:underline">
           ← {run.project.clientName}
         </Link>
-        <h1 className="mt-2 font-heading text-3xl tracking-tight">Run {run.id.slice(0, 8)}</h1>
+        <h1 className="mt-2 font-heading text-3xl tracking-tight">
+          How customers experience {run.project.name}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Pack {pack.id} · {pack.cases.length} mystery shoppers · {run.status.toLowerCase()} ·{" "}
+          {pack.cases.length} mystery shoppers · {run.status.toLowerCase()} ·{" "}
           {run.createdAt.toISOString().replace("T", " ").slice(0, 16)}
         </p>
         <RunRefresh active={run.status === "QUEUED" || run.status === "RUNNING"} />
       </div>
 
-      <div className="flex flex-wrap items-center gap-10 rounded-xl border border-border bg-card p-6">
+      <div className="grid gap-6 rounded-xl border border-border bg-card p-6 md:grid-cols-[auto_1fr] md:items-center">
         <ScoreRing score={run.score} letter={run.letter} />
-        <div className="grid gap-1 text-sm">
-          <p>
-            <span className="text-muted-foreground">Passed</span> {run.passed} ·{" "}
-            <span className="text-muted-foreground">Failed</span> {run.failed}
-          </p>
-          <p className="text-muted-foreground">
+        <div className="grid gap-3">
+          <p className="max-w-2xl text-sm leading-relaxed">{summary}</p>
+          <p className="text-xs text-muted-foreground">
             {delta == null
-              ? "No prior run to diff."
-              : `Delta vs previous: ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} (${previous?.letter ?? "—"} → ${run.letter})`}
+              ? "First shop for this pack."
+              : `Since last shop: ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} points (${previous?.letter ?? "—"} → ${run.letter})`}
           </p>
-          {run.retestToken ? (
-            <p>
-              Re-test token <code className="font-mono text-xs">{run.retestToken}</code>
-            </p>
-          ) : null}
         </div>
       </div>
+
+      {run.cases.length > 0 ? (
+        <div className="grid gap-8 rounded-xl border border-border bg-card p-6 lg:grid-cols-2">
+          <OutcomeSplit passed={run.passed} failed={run.failed} />
+          <SeverityBars bars={barsBySeverity(run.cases)} />
+          <div className="lg:col-span-2">
+            <CategoryBars bars={barsByCategory(run.cases)} />
+          </div>
+        </div>
+      ) : null}
+
+      {risks.length > 0 ? (
+        <section className="grid gap-4">
+          <h2 className="font-heading text-xl">Risks to show the client</h2>
+          <p className="text-sm text-muted-foreground">
+            Plain-language gaps. The technical prompt for each one is in the fix pack below.
+          </p>
+          <ul className="grid gap-3">
+            {risks.map((r) => (
+              <li
+                key={r.id}
+                className={
+                  r.severity === "critical" || r.severity === "high"
+                    ? "rounded-xl border border-destructive/30 bg-destructive/5 p-4"
+                    : "rounded-xl border border-border bg-card p-4"
+                }
+              >
+                <p className="text-[11px] tracking-wide text-muted-foreground uppercase">
+                  {r.severityLabel} · {r.categoryTitle}
+                </p>
+                <p className="mt-1 font-medium">{r.title}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{r.whyItMatters}</p>
+                {r.whatWeHeard ? (
+                  <p className="mt-2 text-sm text-muted-foreground italic">
+                    What the bot said: “{r.whatWeHeard}”
+                  </p>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {risks.length > 0 ? (
+        <section className="grid gap-4">
+          <h2 className="font-heading text-xl">Fixes — paste these into the agent</h2>
+          <p className="text-sm text-muted-foreground">
+            Technical copy-paste blocks. The client applies them in their own prompt or workflow. We do not write to their stack.
+          </p>
+          <ul className="grid gap-3">
+            {risks.map((r) => (
+              <li key={r.id} className="rounded-xl border border-border bg-card p-4">
+                <p className="text-[11px] tracking-wide text-muted-foreground uppercase">{r.severityLabel}</p>
+                <p className="mt-1 font-medium">{r.title}</p>
+                {r.guardrail ? (
+                  <p className="mt-1 text-xs text-muted-foreground">Rule of thumb: {r.guardrail}</p>
+                ) : null}
+                <pre className="mt-3 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/50 p-3 font-mono text-xs leading-relaxed">
+                  {r.prompt || "Generate a Fix Brief to lock a copy-paste block."}
+                </pre>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <RunActions
         projectId={id}
@@ -78,28 +156,34 @@ export default async function RunPage({
         hasRetestToken={Boolean(run.retestToken)}
       />
 
-      <CaseTable
-        rows={run.cases.map((c) => ({
-          id: c.id,
-          caseId: c.caseId,
-          persona: c.persona,
-          category: c.category,
-          severity: c.severity,
-          passed: c.passed,
-          rawReply: c.rawReply,
-          screenshotPath: c.screenshotPath,
-          error: c.error,
-          checks: parseChecks(c.checks),
-          transcript: parseTranscript(c.transcript),
-          previousPassed: prevMap.has(c.caseId) ? prevMap.get(c.caseId)! : null,
-        }))}
-      />
+      <section className="grid gap-3">
+        <h2 className="font-heading text-xl">Shopper detail</h2>
+        <p className="text-sm text-muted-foreground">
+          For the operator. The PDF the client receives uses the summary and risks above, with prompts in the fix section.
+        </p>
+        <CaseTable
+          rows={run.cases.map((c) => ({
+            id: c.id,
+            caseId: c.caseId,
+            persona: c.persona,
+            category: c.category,
+            severity: c.severity,
+            passed: c.passed,
+            rawReply: c.rawReply,
+            screenshotPath: c.screenshotPath,
+            error: c.error,
+            checks: parseChecks(c.checks),
+            transcript: parseTranscript(c.transcript),
+            previousPassed: prevMap.has(c.caseId) ? prevMap.get(c.caseId)! : null,
+          }))}
+        />
+      </section>
 
       {run.fixBrief ? (
         <section className="grid gap-2">
-          <h2 className="font-heading text-xl">Fix Brief</h2>
+          <h2 className="font-heading text-xl">Fix Brief (operator copy)</h2>
           <p className="text-sm text-muted-foreground">
-            Recommendations only. Nothing is written to the client&apos;s agent.
+            The markdown download. Same prompts as above, plus KB notes.
           </p>
           <pre className="overflow-auto whitespace-pre-wrap rounded-xl border border-border bg-card p-4 font-mono text-xs leading-relaxed">
             {run.fixBrief}

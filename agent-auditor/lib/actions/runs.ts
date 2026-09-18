@@ -84,7 +84,7 @@ export async function generateFixBriefAction(projectId: string, runId: string) {
   });
   if (!run) return;
   const failed = run.cases.filter((c) => !c.passed);
-  const { markdown } = await generateFixBrief({
+  const { markdown, items } = await generateFixBrief({
     clientName: run.project.clientName,
     agentName: run.project.name,
     policyNotes: run.project.policyNotes,
@@ -101,7 +101,7 @@ export async function generateFixBriefAction(projectId: string, runId: string) {
   const token = run.retestToken || mintRetestToken();
   await prisma.run.update({
     where: { id: runId },
-    data: { fixBrief: markdown, retestToken: token },
+    data: { fixBrief: markdown, fixItems: JSON.stringify(items), retestToken: token },
   });
   revalidatePath(`/projects/${projectId}/runs/${runId}`);
   revalidatePath(`/projects/${projectId}/runs/${runId}/report`);
