@@ -43,7 +43,6 @@ export function ToastHost() {
   if (!toast) return null;
   return (
     <View
-      pointerEvents="none"
       style={{
         position: 'absolute',
         left: 16,
@@ -54,6 +53,7 @@ export function ToastHost() {
         borderRadius: radius,
         maxWidth: 420,
         alignSelf: 'center',
+        pointerEvents: 'none',
       }}>
       <Text style={{ color: colors.paperHi, textAlign: 'center', fontFamily: fonts.sans, fontSize: 15 }}>
         {toast.message}
