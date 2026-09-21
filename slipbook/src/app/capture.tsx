@@ -91,7 +91,7 @@ export default function CaptureScreen() {
           backgroundColor: colors.paperHi,
           opacity: busy ? 0.5 : 1,
         }}>
-        <Text style={{ fontFamily: fonts.serif, fontSize: 22, fontWeight: '600', color: colors.ink }}>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 16, fontWeight: '600', color: colors.ink }}>
           {busy ? 'Working…' : 'Shutter'}
         </Text>
         <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.muted, marginTop: 6 }}>

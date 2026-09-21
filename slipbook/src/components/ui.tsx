@@ -316,6 +316,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
     position: 'relative',
     overflow: 'hidden',
+    borderRadius: radius,
   },
   marginRule: {
     position: 'absolute',
