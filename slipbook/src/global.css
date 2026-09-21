@@ -1,0 +1,6 @@
+:root {
+  --font-display: 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+  background: #f4efe6;
+}
