@@ -2,7 +2,7 @@ import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { Card, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function BusinessesScreen() {
   const { snapshot, selectBusiness, refresh, book } = useApp();
@@ -12,8 +12,8 @@ export default function BusinessesScreen() {
       <PrimaryButton label="Add business" onPress={() => router.push('/business-create')} />
       {(snapshot?.businesses ?? []).map((b) => (
         <Card key={b.id}>
-          <Text style={{ fontWeight: '600', fontSize: 16 }}>{b.name}</Text>
-          <Text style={{ color: colors.muted }}>{b.vatStatus === 'none' ? 'Not registered' : `VAT ${b.vatNumber}`}</Text>
+          <Text style={{ fontWeight: '600', fontSize: 16, fontFamily: fonts.sans, color: colors.ink }}>{b.name}</Text>
+          <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>{b.vatStatus === 'none' ? 'Not registered' : `VAT ${b.vatNumber}`}</Text>
           <SecondaryButton
             label="Work here"
             onPress={async () => {

@@ -8,12 +8,22 @@ import { todayIso } from '@/lib/id';
 import { isVatRegistered } from '@/domain/vat';
 import { secondPhotoAllowed } from '@/domain/caps';
 import { AdditionalInformation } from '@/components/forms';
-import { ErrorText, Field, PrimaryButton, Screen, SecondaryButton, Title, WarnBanner } from '@/components/ui';
+import {
+  ChoiceWrap,
+  ErrorText,
+  Field,
+  Label,
+  PrimaryButton,
+  Screen,
+  SecondaryButton,
+  Title,
+  WarnBanner,
+} from '@/components/ui';
 import { pickFromCamera } from '@/services/capture';
 import { AppError } from '@/services/logbook';
 import { useApp } from '@/session/AppProvider';
 import { getExpenseDraft, setExpenseDraft } from '@/session/drafts';
-import { colors } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 export default function ConfirmExpenseScreen() {
   const { snapshot, book, refresh, showToast, setMoveOffer } = useApp();
@@ -120,33 +130,30 @@ export default function ConfirmExpenseScreen() {
     <Screen businessName={snapshot?.business?.name}>
       <Title>Confirm expense</Title>
       {photoUri ? (
-        <Image source={{ uri: photoUri }} style={{ width: '100%', height: 180, borderRadius: 12 }} />
+        <Image
+          source={{ uri: photoUri }}
+          style={{
+            width: '100%',
+            height: 180,
+            borderRadius: radius,
+            borderWidth: 1,
+            borderColor: colors.line,
+          }}
+        />
       ) : (
-        <Text style={{ color: colors.muted }}>No slip attached</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>No slip attached</Text>
       )}
       <Field label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
       <Field label="Amount" value={amount} onChangeText={setAmount} placeholder="450,00" />
-      <Text style={{ color: colors.muted, fontWeight: '600' }}>Category</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {CATEGORIES.map((id) => (
-          <Pressable
-            key={id}
-            onPress={() => setCategory(id)}
-            style={{
-              paddingVertical: 6,
-              paddingHorizontal: 8,
-              borderRadius: 8,
-              backgroundColor: category === id ? colors.forest : colors.chip,
-            }}>
-            <Text style={{ color: category === id ? colors.white : colors.ink, fontSize: 12 }}>
-              {CATEGORY_LABELS[id]}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <Label>Category</Label>
+      <ChoiceWrap
+        options={CATEGORIES.map((id) => ({ id, label: CATEGORY_LABELS[id] }))}
+        value={category}
+        onChange={(id) => setCategory(id as typeof category)}
+      />
       {vatOn ? (
         <>
-          <Text style={{ color: colors.muted }}>Amount includes VAT</Text>
+          <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Amount includes VAT</Text>
           <Field label="VAT amount" value={vatAmount} onChangeText={setVatAmount} keyboardType="decimal-pad" />
         </>
       ) : null}
@@ -154,7 +161,9 @@ export default function ConfirmExpenseScreen() {
         <Field label="Who you were with" value={whoWith} onChangeText={setWhoWith} />
       ) : null}
       {SOFT_NOTE_CATEGORIES.includes(category) ? (
-        <Text style={{ color: colors.muted, fontSize: 13 }}>{COPY.softCategory}</Text>
+        <Text style={{ color: colors.muted, fontSize: 13, fontFamily: fonts.sans, lineHeight: 19 }}>
+          {COPY.softCategory}
+        </Text>
       ) : null}
 
       {poorPhoto ? <WarnBanner>{COPY.poorPhoto}</WarnBanner> : null}
@@ -164,7 +173,7 @@ export default function ConfirmExpenseScreen() {
           {COPY.slipDateDiff(extractedDate!)}
           <Text
             onPress={() => setUseSlipDate(true)}
-            style={{ color: colors.forest, fontWeight: '600' }}>
+            style={{ color: colors.stamp, fontWeight: '600', fontFamily: fonts.sans }}>
             {' '}
             Yes
           </Text>
@@ -175,7 +184,7 @@ export default function ConfirmExpenseScreen() {
         <Field label="Vendor" value={vendor} onChangeText={(t) => void onVendor(t)} />
         {vendorHits.map((hit) => (
           <Pressable key={hit} onPress={() => setVendor(hit)}>
-            <Text style={{ color: colors.forest }}>{hit}</Text>
+            <Text style={{ color: colors.stamp, fontFamily: fonts.sans }}>{hit}</Text>
           </Pressable>
         ))}
         {!needsEntertainmentNote(category) ? (
@@ -184,7 +193,7 @@ export default function ConfirmExpenseScreen() {
         <Field label="Client / job" value={clientJob} onChangeText={setClientJob} />
         <Field label="Payment method" value={paymentMethod} onChangeText={setPaymentMethod} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ color: colors.ink }}>Billable</Text>
+          <Text style={{ color: colors.ink, fontFamily: fonts.sans }}>Billable</Text>
           <Switch value={billable} onValueChange={setBillable} />
         </View>
         <Field label="Split %" value={splitPercent} onChangeText={setSplitPercent} keyboardType="decimal-pad" />
@@ -199,11 +208,15 @@ export default function ConfirmExpenseScreen() {
             }
           />
         ) : null}
-        <Text style={{ color: colors.muted }}>Link to trip</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Link to trip</Text>
         {(snapshot?.trips ?? []).slice(0, 8).map((t) => (
           <Pressable key={t.id} onPress={() => setLinkedTripId(t.id)}>
-            <Text style={{ color: linkedTripId === t.id ? colors.forest : colors.ink }}>
-              {t.date} · {t.fromPlace} → {t.toPlace}
+            <Text
+              style={{
+                color: linkedTripId === t.id ? colors.stamp : colors.ink,
+                fontFamily: fonts.sans,
+              }}>
+              {t.date} · {t.fromPlace} to {t.toPlace}
             </Text>
           </Pressable>
         ))}

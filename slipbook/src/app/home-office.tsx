@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { Body, ErrorText, Field, PrimaryButton, Screen, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function HomeOfficeScreen() {
   const { snapshot, book, refresh } = useApp();
@@ -21,7 +21,7 @@ export default function HomeOfficeScreen() {
       <Field label="Office m²" value={office} onChangeText={setOffice} keyboardType="decimal-pad" />
       <Field label="Notes" value={notes} onChangeText={setNotes} multiline />
       {existing ? (
-        <Text style={{ color: colors.muted }}>Stored share: {existing.percent.toFixed(2)}%</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Stored share: {existing.percent.toFixed(2)}%</Text>
       ) : null}
       <ErrorText>{error}</ErrorText>
       <PrimaryButton

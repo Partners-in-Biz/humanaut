@@ -1,0 +1,10 @@
+{
+  "detector": {
+    "ignoreFiles": [
+      "src/domain/copy.ts",
+      "src/services/exports.ts",
+      "src/domain/domain.test.ts",
+      "src/services/logbook.test.ts"
+    ]
+  }
+}

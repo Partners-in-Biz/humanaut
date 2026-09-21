@@ -1,7 +1,7 @@
 import { ReactNode, useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { COPY } from '@/domain/copy';
-import { colors } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 import { useApp } from '@/session/AppProvider';
 
 export function AdditionalInformation({ children }: { children: ReactNode }) {
@@ -9,7 +9,13 @@ export function AdditionalInformation({ children }: { children: ReactNode }) {
   return (
     <View style={{ gap: 10 }}>
       <Pressable onPress={() => setAdditionalInfoOpen(true)} style={{ paddingVertical: 8 }}>
-        <Text style={{ color: colors.forest, fontWeight: '600', fontSize: 16 }}>
+        <Text
+          style={{
+            color: colors.stamp,
+            fontWeight: '600',
+            fontSize: 16,
+            fontFamily: fonts.sans,
+          }}>
           {COPY.additionalInformation}
           {additionalInfoOpen ? '' : ' ▾'}
         </Text>
@@ -22,8 +28,12 @@ export function AdditionalInformation({ children }: { children: ReactNode }) {
 export function DisclaimerBox() {
   return (
     <View style={{ gap: 10 }}>
-      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19 }}>{COPY.disclaimer}</Text>
-      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19 }}>{COPY.privacy}</Text>
+      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.sans }}>
+        {COPY.disclaimer}
+      </Text>
+      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.sans }}>
+        {COPY.privacy}
+      </Text>
     </View>
   );
 }
@@ -39,11 +49,15 @@ export function ToastHost() {
         left: 16,
         right: 16,
         bottom: 28,
-        backgroundColor: colors.ink,
+        backgroundColor: colors.stamp,
         padding: 14,
-        borderRadius: 12,
+        borderRadius: radius,
+        maxWidth: 420,
+        alignSelf: 'center',
       }}>
-      <Text style={{ color: colors.white, textAlign: 'center' }}>{toast.message}</Text>
+      <Text style={{ color: colors.paperHi, textAlign: 'center', fontFamily: fonts.sans, fontSize: 15 }}>
+        {toast.message}
+      </Text>
     </View>
   );
 }

@@ -4,10 +4,10 @@ import { router } from 'expo-router';
 import { todayIso } from '@/lib/id';
 import { pickFromCamera, pickFromLibrary } from '@/services/capture';
 import { isPoorPhoto } from '@/domain/extractReceipt';
-import { Body, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
+import { Body, GhostButton, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
 import { setExpenseDraft } from '@/session/drafts';
-import { colors } from '@/theme';
+import { colors, fonts, radius } from '@/theme';
 
 export default function CaptureScreen() {
   const { snapshot, book } = useApp();
@@ -78,16 +78,29 @@ export default function CaptureScreen() {
     <Screen businessName={snapshot?.business?.name}>
       <Title>Log expense</Title>
       <Body>Take the slip. Confirm on the next screen.</Body>
-      <PrimaryButton
-        label={busy ? 'Working…' : 'Shutter'}
-        onPress={() => void pickFromCamera().then((p) => toConfirm(p, false))}
+      <Pressable
         disabled={busy}
-      />
-      <SecondaryButton label="Pick file" onPress={() => void pickFromLibrary().then((p) => toConfirm(p, false))} />
-      <SecondaryButton label="Log without slip" onPress={() => void toConfirm(null, true)} />
-      <Pressable onPress={() => router.back()}>
-        <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 8 }}>Close</Text>
+        onPress={() => void pickFromCamera().then((p) => toConfirm(p, false))}
+        style={{
+          borderWidth: 2,
+          borderColor: colors.ink,
+          borderRadius: radius,
+          minHeight: 180,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: colors.paperHi,
+          opacity: busy ? 0.5 : 1,
+        }}>
+        <Text style={{ fontFamily: fonts.serif, fontSize: 22, fontWeight: '600', color: colors.ink }}>
+          {busy ? 'Working…' : 'Shutter'}
+        </Text>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.muted, marginTop: 6 }}>
+          Point at the slip
+        </Text>
       </Pressable>
+      <SecondaryButton label="Pick file" onPress={() => void pickFromLibrary().then((p) => toConfirm(p, false))} />
+      <GhostButton label="Log without slip" onPress={() => void toConfirm(null, true)} />
+      <GhostButton label="Close" onPress={() => router.back()} />
       <View />
     </Screen>
   );

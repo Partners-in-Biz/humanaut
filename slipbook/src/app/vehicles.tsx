@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { vehicleListLabel, vehicleSubtitle } from '@/domain/vehicles';
 import { Card, PrimaryButton, Screen, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function VehiclesScreen() {
   const { snapshot } = useApp();
@@ -14,8 +14,8 @@ export default function VehiclesScreen() {
       {(snapshot?.vehicles ?? []).map((v) => (
         <Pressable key={v.id} onPress={() => router.push({ pathname: '/vehicle-edit', params: { id: v.id } })}>
           <Card>
-            <Text style={{ fontWeight: '600', color: colors.ink }}>{vehicleListLabel(v)}</Text>
-            {vehicleSubtitle(v) ? <Text style={{ color: colors.muted }}>{vehicleSubtitle(v)}</Text> : null}
+            <Text style={{ fontWeight: '600', color: colors.ink, fontFamily: fonts.sans }}>{vehicleListLabel(v)}</Text>
+            {vehicleSubtitle(v) ? <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>{vehicleSubtitle(v)}</Text> : null}
           </Card>
         </Pressable>
       ))}

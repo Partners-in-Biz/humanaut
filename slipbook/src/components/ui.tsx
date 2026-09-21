@@ -10,28 +10,37 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, space } from '@/theme';
+import { colors, fonts, radius, space } from '@/theme';
 
 export function Screen({
   children,
   businessName,
+  footer,
 }: {
   children: ReactNode;
   businessName?: string | null;
+  footer?: ReactNode;
 }) {
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-      {businessName ? (
-        <View style={styles.bizBar}>
-          <Text style={styles.bizLabel}>SlipBook</Text>
-          <Text style={styles.bizName} numberOfLines={1}>
-            {businessName}
-          </Text>
-        </View>
-      ) : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        {children}
-      </ScrollView>
+    <SafeAreaView style={styles.blotter} edges={['top', 'left', 'right']}>
+      <View style={styles.book}>
+        <View style={styles.marginRule} pointerEvents="none" />
+        {businessName ? (
+          <View style={styles.bizBar}>
+            <Text style={styles.brand}>SlipBook</Text>
+            <Text style={styles.bizName} numberOfLines={1}>
+              {businessName}
+            </Text>
+          </View>
+        ) : null}
+        <ScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
+        {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </View>
     </SafeAreaView>
   );
 }
@@ -46,6 +55,14 @@ export function Body({ children }: { children: ReactNode }) {
 
 export function Muted({ children }: { children: ReactNode }) {
   return <Text style={styles.muted}>{children}</Text>;
+}
+
+export function Label({ children }: { children: ReactNode }) {
+  return <Text style={styles.fieldLabel}>{children}</Text>;
+}
+
+export function Amount({ children }: { children: ReactNode }) {
+  return <Text style={styles.amount}>{children}</Text>;
 }
 
 export function PrimaryButton({
@@ -63,7 +80,7 @@ export function PrimaryButton({
       disabled={disabled}
       style={({ pressed }) => [
         styles.primary,
-        pressed && { backgroundColor: colors.forestPressed },
+        pressed && { backgroundColor: colors.stampPressed },
         disabled && { opacity: 0.45 },
       ]}>
       <Text style={styles.primaryLabel}>{label}</Text>
@@ -83,6 +100,20 @@ export function SecondaryButton({
   return (
     <Pressable onPress={onPress} style={[styles.secondary, danger && { borderColor: colors.danger }]}>
       <Text style={[styles.secondaryLabel, danger && { color: colors.danger }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function GhostButton({
+  label,
+  onPress,
+}: {
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable onPress={onPress} style={styles.ghost}>
+      <Text style={styles.ghostLabel}>{label}</Text>
     </Pressable>
   );
 }
@@ -145,66 +176,457 @@ export function WarnBanner({ children }: { children: ReactNode }) {
   );
 }
 
+export function Tabs({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: string; label: string }[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <View style={styles.tabs}>
+      {options.map((opt) => {
+        const on = opt.id === value;
+        return (
+          <Pressable key={opt.id} onPress={() => onChange(opt.id)} style={[styles.tab, on && styles.tabOn]}>
+            <Text style={[styles.tabLabel, on && styles.tabLabelOn]}>{opt.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function ChoiceWrap({
+  options,
+  value,
+  onChange,
+}: {
+  options: { id: string; label: string }[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <View style={styles.choiceWrap}>
+      {options.map((opt) => {
+        const on = opt.id === value;
+        return (
+          <Pressable key={opt.id} onPress={() => onChange(opt.id)} style={[styles.choice, on && styles.choiceOn]}>
+            <Text style={[styles.choiceLabel, on && styles.choiceLabelOn]}>{opt.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function RadioRow({
+  selected,
+  label,
+  onPress,
+}: {
+  selected: boolean;
+  label: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable onPress={onPress} style={styles.radioRow}>
+      <Text style={[styles.radioMark, selected && { color: colors.stamp }]}>{selected ? '●' : '○'}</Text>
+      <Text style={[styles.radioLabel, selected && { color: colors.stamp }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function StatStrip({ items }: { items: { label: string; value: string }[] }) {
+  return (
+    <View style={styles.statStrip}>
+      {items.map((item, i) => (
+        <View key={item.label} style={[styles.statCell, i > 0 && styles.statCellRule]}>
+          <Text style={styles.statLabel}>{item.label}</Text>
+          <Text style={styles.statValue}>{item.value}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function LedgerRow({
+  kicker,
+  title,
+  amount,
+  meta,
+  onPress,
+}: {
+  kicker?: string;
+  title: string;
+  amount?: string;
+  meta?: string;
+  onPress?: () => void;
+}) {
+  const inner = (
+    <View style={styles.ledgerRow}>
+      {kicker ? <Text style={styles.ledgerDate}>{kicker}</Text> : null}
+      <View style={styles.ledgerBody}>
+        <Text style={styles.ledgerTitle}>{title}</Text>
+        {meta ? <Text style={styles.ledgerMeta}>{meta}</Text> : null}
+      </View>
+      {amount ? <Text style={styles.ledgerAmount}>{amount}</Text> : null}
+    </View>
+  );
+  if (onPress) return <Pressable onPress={onPress}>{inner}</Pressable>;
+  return inner;
+}
+
+export function LinkRow({
+  label,
+  onPress,
+  danger,
+}: {
+  label: string;
+  onPress: () => void;
+  danger?: boolean;
+}) {
+  return (
+    <Pressable onPress={onPress} style={styles.linkRow}>
+      <Text style={[styles.linkRowLabel, danger && { color: colors.danger }]}>{label}</Text>
+      <Text style={[styles.linkRowMark, danger && { color: colors.danger }]}>›</Text>
+    </Pressable>
+  );
+}
+
+export function Hairline() {
+  return <View style={styles.hairline} />;
+}
+
+const BOOK_PAD_LEFT = 36;
+const BOOK_PAD_RIGHT = 20;
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.paper },
+  blotter: {
+    flex: 1,
+    backgroundColor: colors.blotter,
+    alignItems: 'center',
+  },
+  book: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 420,
+    backgroundColor: colors.paper,
+    position: 'relative',
+    overflow: 'hidden',
+  },
+  marginRule: {
+    position: 'absolute',
+    left: 22,
+    top: 0,
+    bottom: 0,
+    width: 2,
+    backgroundColor: colors.margin,
+    zIndex: 2,
+  },
   bizBar: {
-    paddingHorizontal: space.lg,
+    paddingLeft: BOOK_PAD_LEFT,
+    paddingRight: BOOK_PAD_RIGHT,
+    paddingTop: 10,
     paddingBottom: 8,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
     backgroundColor: colors.paper,
   },
-  bizLabel: {
-    fontFamily: 'Georgia',
-    fontSize: 12,
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    color: colors.muted,
+  brand: {
+    fontFamily: fonts.serif,
+    fontSize: 15,
+    fontWeight: '600',
+    color: colors.stamp,
   },
-  bizName: { fontSize: 16, fontWeight: '600', color: colors.ink, marginTop: 2 },
-  content: { padding: space.lg, paddingBottom: 48, gap: space.md, maxWidth: 720, width: '100%', alignSelf: 'center' },
-  title: { fontFamily: 'Georgia', fontSize: 28, color: colors.ink, lineHeight: 34 },
-  body: { fontSize: 16, color: colors.ink, lineHeight: 24 },
-  muted: { fontSize: 14, color: colors.muted, lineHeight: 20 },
+  bizName: {
+    fontFamily: fonts.sans,
+    fontSize: 13,
+    color: colors.muted,
+    marginTop: 2,
+  },
+  scroll: { flex: 1 },
+  content: {
+    paddingLeft: BOOK_PAD_LEFT,
+    paddingRight: BOOK_PAD_RIGHT,
+    paddingTop: space.md,
+    paddingBottom: 48,
+    gap: space.md,
+  },
+  footer: {
+    paddingLeft: BOOK_PAD_LEFT,
+    paddingRight: BOOK_PAD_RIGHT,
+    paddingTop: 12,
+    paddingBottom: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.paper,
+    gap: 8,
+  },
+  title: {
+    fontFamily: fonts.serif,
+    fontSize: 30,
+    fontWeight: '600',
+    color: colors.ink,
+    lineHeight: 36,
+  },
+  body: {
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    color: colors.ink,
+    lineHeight: 24,
+  },
+  muted: {
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    color: colors.muted,
+    lineHeight: 20,
+  },
+  amount: {
+    fontFamily: fonts.mono,
+    fontSize: 16,
+    fontWeight: '500',
+    color: colors.ink,
+  },
   primary: {
-    backgroundColor: colors.forest,
+    backgroundColor: colors.stamp,
     paddingVertical: 14,
     paddingHorizontal: 18,
-    borderRadius: 12,
+    borderRadius: radius,
     alignItems: 'center',
   },
-  primaryLabel: { color: colors.white, fontSize: 16, fontWeight: '600' },
+  primaryLabel: {
+    fontFamily: fonts.sans,
+    color: colors.paperHi,
+    fontSize: 16,
+    fontWeight: '600',
+  },
   secondary: {
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.ink,
     paddingVertical: 12,
     paddingHorizontal: 18,
-    borderRadius: 12,
+    borderRadius: radius,
     alignItems: 'center',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.paper,
   },
-  secondaryLabel: { color: colors.ink, fontSize: 16, fontWeight: '500' },
-  field: { gap: 6 },
-  fieldLabel: { fontSize: 13, color: colors.muted, fontWeight: '600' },
-  input: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+  secondaryLabel: {
+    fontFamily: fonts.sans,
+    color: colors.ink,
     fontSize: 16,
+    fontWeight: '500',
+  },
+  ghost: {
+    paddingVertical: 8,
+    alignItems: 'center',
+  },
+  ghostLabel: {
+    fontFamily: fonts.sans,
+    color: colors.stamp,
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  field: { gap: 4 },
+  fieldLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 13,
+    color: colors.muted,
+    fontWeight: '500',
+  },
+  input: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+    borderRadius: 0,
+    paddingHorizontal: 0,
+    paddingVertical: 8,
+    fontSize: 16,
+    fontFamily: fonts.sans,
     color: colors.ink,
   },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 14,
-    padding: space.md,
-    borderWidth: 1,
-    borderColor: colors.line,
+    backgroundColor: colors.paper,
+    borderRadius: 0,
+    paddingVertical: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
     gap: 8,
   },
-  error: { color: colors.danger, fontSize: 14 },
-  warn: { backgroundColor: colors.warnBg, padding: 12, borderRadius: 10 },
-  warnText: { color: colors.warn, fontSize: 14, lineHeight: 20 },
+  error: {
+    fontFamily: fonts.sans,
+    color: colors.danger,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  warn: {
+    backgroundColor: colors.paper,
+    paddingVertical: 8,
+    paddingLeft: 12,
+    borderLeftWidth: 3,
+    borderLeftColor: colors.margin,
+  },
+  warnText: {
+    fontFamily: fonts.sans,
+    color: colors.ink,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  tabs: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  tab: {
+    paddingVertical: 8,
+    paddingHorizontal: 4,
+    marginRight: 12,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
+  },
+  tabOn: {
+    borderBottomColor: colors.margin,
+  },
+  tabLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    color: colors.muted,
+  },
+  tabLabelOn: {
+    color: colors.ink,
+    fontWeight: '600',
+  },
+  choiceWrap: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  choice: {
+    paddingVertical: 6,
+    paddingHorizontal: 2,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  choiceOn: {
+    borderBottomColor: colors.margin,
+  },
+  choiceLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    color: colors.muted,
+  },
+  choiceLabelOn: {
+    color: colors.ink,
+    fontWeight: '600',
+  },
+  radioRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 4,
+  },
+  radioMark: {
+    fontFamily: fonts.sans,
+    fontSize: 14,
+    color: colors.muted,
+    width: 16,
+  },
+  radioLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    color: colors.ink,
+    lineHeight: 22,
+  },
+  statStrip: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
+    paddingVertical: 10,
+  },
+  statCell: {
+    flex: 1,
+    gap: 2,
+    paddingHorizontal: 8,
+  },
+  statCellRule: {
+    borderLeftWidth: 1,
+    borderLeftColor: colors.line,
+  },
+  statLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 12,
+    color: colors.muted,
+    lineHeight: 14,
+  },
+  statValue: {
+    fontFamily: fonts.mono,
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.ink,
+  },
+  ledgerRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  ledgerDate: {
+    fontFamily: fonts.mono,
+    fontSize: 12,
+    color: colors.muted,
+    width: 72,
+    paddingTop: 2,
+  },
+  ledgerBody: {
+    flex: 1,
+    gap: 2,
+  },
+  ledgerTitle: {
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    fontWeight: '500',
+    color: colors.ink,
+  },
+  ledgerMeta: {
+    fontFamily: fonts.sans,
+    fontSize: 13,
+    color: colors.muted,
+    lineHeight: 18,
+  },
+  ledgerAmount: {
+    fontFamily: fonts.mono,
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.ink,
+  },
+  linkRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  linkRowLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    color: colors.ink,
+  },
+  linkRowMark: {
+    fontFamily: fonts.sans,
+    fontSize: 18,
+    color: colors.muted,
+  },
+  hairline: {
+    height: 1,
+    backgroundColor: colors.line,
+  },
 });

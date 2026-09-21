@@ -9,7 +9,7 @@ import { AppError } from '@/services/logbook';
 import { assertExportAllowed, buildExcelPack, buildPdfHtml, previewPack } from '@/services/exports';
 import { shareExcel, sharePdf } from '@/services/shareFiles';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function ExportScreen() {
   const { snapshot, book, rangeFor, period, refresh, showToast } = useApp();
@@ -88,7 +88,7 @@ export default function ExportScreen() {
     <Screen businessName={snapshot?.business?.name}>
       <Title>Export</Title>
       <Body>
-        Period: {range.start} — {range.end} ({period.replace('_', ' ')})
+        Period: {range.start} to {range.end} ({period.replace('_', ' ')})
       </Body>
       {preview ? <Body>{preview.line}</Body> : null}
       <Row label="Excel" value={excel} onChange={setExcel} />
@@ -100,7 +100,7 @@ export default function ExportScreen() {
           <Row label="Create accountant link" value={accountantLink} onChange={setAccountantLink} />
         </>
       ) : (
-        <Text style={{ color: colors.muted }}>{COPY.paywallYear}</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>{COPY.paywallYear}</Text>
       )}
       <ErrorText>{error}</ErrorText>
       <PrimaryButton label={busy ? 'Generating…' : 'Generate'} onPress={() => void generate()} disabled={busy} />
@@ -127,7 +127,9 @@ function Row({
 }) {
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-      <Text style={{ flex: 1, color: colors.ink, paddingRight: 12 }}>{label}</Text>
+      <Text style={{ flex: 1, color: colors.ink, paddingRight: 12, fontFamily: fonts.sans, fontSize: 16 }}>
+        {label}
+      </Text>
       <Switch value={value} onValueChange={onChange} />
     </View>
   );

@@ -5,12 +5,12 @@ import { COPY } from '@/domain/copy';
 import { todayIso } from '@/lib/id';
 import { vehicleListLabel } from '@/domain/vehicles';
 import { AdditionalInformation } from '@/components/forms';
-import { ErrorText, Field, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
+import { ErrorText, Field, Label, PrimaryButton, RadioRow, Screen, SecondaryButton, Title } from '@/components/ui';
 import { pickFromCamera } from '@/services/capture';
 import { AppError } from '@/services/logbook';
 import { useApp } from '@/session/AppProvider';
 import { getTripDraft } from '@/session/drafts';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function ConfirmTripScreen() {
   const { snapshot, book, refresh, showToast } = useApp();
@@ -83,7 +83,7 @@ export default function ConfirmTripScreen() {
     return (
       <Screen businessName={snapshot?.business?.name}>
         <Title>Log trip</Title>
-        <Text style={{ color: colors.muted }}>Add a vehicle first.</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Add a vehicle first.</Text>
         <PrimaryButton label="Vehicles" onPress={() => router.push('/vehicles')} />
       </Screen>
     );
@@ -92,26 +92,46 @@ export default function ConfirmTripScreen() {
   return (
     <Screen businessName={snapshot.business?.name}>
       <Title>Confirm trip</Title>
-      <Text style={{ color: colors.muted, fontWeight: '600' }}>Vehicle</Text>
+      <Label>Vehicle</Label>
       {snapshot.vehicles.map((v) => (
-        <Pressable key={v.id} onPress={() => setVehicleId(v.id)}>
-          <Text style={{ color: vehicleId === v.id ? colors.forest : colors.ink, fontSize: 16 }}>
-            {vehicleId === v.id ? '● ' : '○ '}
-            {vehicleListLabel(v)}
-          </Text>
-        </Pressable>
+        <RadioRow
+          key={v.id}
+          selected={vehicleId === v.id}
+          label={vehicleListLabel(v)}
+          onPress={() => setVehicleId(v.id)}
+        />
       ))}
       <Field label="Date" value={date} onChangeText={setDate} />
       <Field label="From" value={fromPlace} onChangeText={setFromPlace} />
       <Field label="To" value={toPlace} onChangeText={setToPlace} />
       <Field label="Reason" value={reason} onChangeText={setReason} />
-      <Text style={{ color: colors.muted, fontWeight: '600' }}>Km</Text>
-      <View style={{ flexDirection: 'row', gap: 12 }}>
+      <Label>Km</Label>
+      <View style={{ flexDirection: 'row', gap: 16 }}>
         <Pressable onPress={() => setKmMethod('odometer')}>
-          <Text style={{ color: kmMethod === 'odometer' ? colors.forest : colors.ink }}>Opening + closing</Text>
+          <Text
+            style={{
+              color: kmMethod === 'odometer' ? colors.stamp : colors.ink,
+              fontFamily: fonts.sans,
+              fontSize: 16,
+              borderBottomWidth: kmMethod === 'odometer' ? 2 : 0,
+              borderBottomColor: colors.margin,
+              paddingBottom: 2,
+            }}>
+            Opening + closing
+          </Text>
         </Pressable>
         <Pressable onPress={() => setKmMethod('typed')}>
-          <Text style={{ color: kmMethod === 'typed' ? colors.forest : colors.ink }}>Typed trip km</Text>
+          <Text
+            style={{
+              color: kmMethod === 'typed' ? colors.stamp : colors.ink,
+              fontFamily: fonts.sans,
+              fontSize: 16,
+              borderBottomWidth: kmMethod === 'typed' ? 2 : 0,
+              borderBottomColor: colors.margin,
+              paddingBottom: 2,
+            }}>
+            Typed trip km
+          </Text>
         </Pressable>
       </View>
       {kmMethod === 'odometer' ? (
@@ -143,10 +163,14 @@ export default function ConfirmTripScreen() {
         <Field label="Trip km" value={tripKm} onChangeText={setTripKm} keyboardType="decimal-pad" />
       )}
       <AdditionalInformation>
-        <Text style={{ color: colors.muted }}>Link to slip</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Link to slip</Text>
         {(snapshot.expenses.filter((e) => !e.isExample) ?? []).slice(0, 8).map((e) => (
           <Pressable key={e.id} onPress={() => setLinkedExpenseId(e.id)}>
-            <Text style={{ color: linkedExpenseId === e.id ? colors.forest : colors.ink }}>
+            <Text
+              style={{
+                color: linkedExpenseId === e.id ? colors.stamp : colors.ink,
+                fontFamily: fonts.sans,
+              }}>
               {e.date} · {e.vendor ?? e.category}
             </Text>
           </Pressable>

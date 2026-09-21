@@ -4,10 +4,10 @@ import { router } from 'expo-router';
 import { CATEGORIES, CATEGORY_LABELS, type Category } from '@/domain/categories';
 import { parseAmountToCents } from '@/domain/money';
 import { todayIso } from '@/lib/id';
-import { ErrorText, Field, PrimaryButton, Screen, Title } from '@/components/ui';
+import { ErrorText, Field, Label, PrimaryButton, Screen, Title, ChoiceWrap } from '@/components/ui';
 import { AppError } from '@/services/logbook';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function RecurringEditScreen() {
   const { snapshot, book, refresh } = useApp();
@@ -23,30 +23,38 @@ export default function RecurringEditScreen() {
       <Title>Recurring template</Title>
       <Field label="Payee" value={payee} onChangeText={setPayee} />
       <Field label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" />
-      <Text style={{ color: colors.muted, fontWeight: '600' }}>Category</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-        {CATEGORIES.map((id) => (
-          <Pressable
-            key={id}
-            onPress={() => setCategory(id)}
-            style={{
-              paddingVertical: 6,
-              paddingHorizontal: 8,
-              borderRadius: 8,
-              backgroundColor: category === id ? colors.forest : colors.chip,
-            }}>
-            <Text style={{ color: category === id ? colors.white : colors.ink, fontSize: 12 }}>
-              {CATEGORY_LABELS[id]}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
+      <Label>Category</Label>
+      <ChoiceWrap
+        options={CATEGORIES.map((id) => ({ id, label: CATEGORY_LABELS[id] }))}
+        value={category}
+        onChange={(id) => setCategory(id as Category)}
+      />
       <View style={{ flexDirection: 'row', gap: 16 }}>
         <Pressable onPress={() => setCadence('monthly')}>
-          <Text style={{ color: cadence === 'monthly' ? colors.forest : colors.ink }}>Monthly</Text>
+          <Text
+            style={{
+              color: cadence === 'monthly' ? colors.stamp : colors.ink,
+              fontFamily: fonts.sans,
+              fontSize: 16,
+              borderBottomWidth: cadence === 'monthly' ? 2 : 0,
+              borderBottomColor: colors.margin,
+              paddingBottom: 2,
+            }}>
+            Monthly
+          </Text>
         </Pressable>
         <Pressable onPress={() => setCadence('yearly')}>
-          <Text style={{ color: cadence === 'yearly' ? colors.forest : colors.ink }}>Yearly</Text>
+          <Text
+            style={{
+              color: cadence === 'yearly' ? colors.stamp : colors.ink,
+              fontFamily: fonts.sans,
+              fontSize: 16,
+              borderBottomWidth: cadence === 'yearly' ? 2 : 0,
+              borderBottomColor: colors.margin,
+              paddingBottom: 2,
+            }}>
+            Yearly
+          </Text>
         </Pressable>
       </View>
       <Field label="Next due on" value={nextDueOn} onChangeText={setNextDueOn} />

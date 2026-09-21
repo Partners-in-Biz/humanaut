@@ -8,7 +8,7 @@ import { DisclaimerBox } from '@/components/forms';
 import { buildExcelPack } from '@/services/exports';
 import { shareExcel } from '@/services/shareFiles';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function CancelPlanScreen() {
   const { snapshot, book, refresh, showToast } = useApp();
@@ -41,7 +41,7 @@ export default function CancelPlanScreen() {
       <Body>Download a full pack first. Cloud photos are deleted 30 days after you cancel.</Body>
       <SecondaryButton label="Download full pack" onPress={() => void downloadPack()} />
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={{ flex: 1, color: colors.ink }}>I have downloaded the pack</Text>
+        <Text style={{ flex: 1, color: colors.ink, fontFamily: fonts.sans, fontSize: 16 }}>I have downloaded the pack</Text>
         <Switch value={downloaded} onValueChange={setDownloaded} />
       </View>
       <ErrorText>{error}</ErrorText>
@@ -59,7 +59,7 @@ export default function CancelPlanScreen() {
           }
         }}
       />
-      <Text style={{ color: colors.muted }}>{COPY.privacy}</Text>
+      <Text style={{ color: colors.muted, fontFamily: fonts.sans, lineHeight: 20 }}>{COPY.privacy}</Text>
       <DisclaimerBox />
     </Screen>
   );

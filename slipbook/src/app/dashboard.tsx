@@ -6,9 +6,18 @@ import { CATEGORY_LABELS } from '@/domain/categories';
 import { formatZarFromCents } from '@/domain/money';
 import { dateInRange } from '@/domain/periods';
 import { vehicleListLabel } from '@/domain/vehicles';
-import { Card, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
+import {
+  GhostButton,
+  LedgerRow,
+  PrimaryButton,
+  Screen,
+  SecondaryButton,
+  StatStrip,
+  Tabs,
+  Title,
+} from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
-import { colors, space } from '@/theme';
+import { colors, fonts } from '@/theme';
 import { AppError } from '@/services/logbook';
 
 const PERIODS = [
@@ -81,87 +90,98 @@ export default function DashboardScreen() {
   const showMove = moveOffer && Date.now() < moveOffer.until && otherBusinesses.length > 0;
 
   return (
-    <Screen businessName={snapshot.business.name}>
+    <Screen
+      businessName={snapshot.business.name}
+      footer={
+        <>
+          <PrimaryButton label={COPY.logExpense} onPress={() => router.push('/capture')} />
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+            <GhostButton label={COPY.logTrip} onPress={() => router.push('/confirm-trip')} />
+            <GhostButton label={COPY.export} onPress={() => router.push('/export')} />
+          </View>
+        </>
+      }>
       <Title>Logbook</Title>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {PERIODS.map((p) => (
-          <Pressable
-            key={p.id}
-            onPress={() => setPeriod(p.id)}
-            style={{
-              paddingVertical: 8,
-              paddingHorizontal: 12,
-              borderRadius: 20,
-              backgroundColor: period === p.id ? colors.forest : colors.chip,
-            }}>
-            <Text style={{ color: period === p.id ? colors.white : colors.ink, fontSize: 13 }}>{p.label}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <Tabs options={PERIODS} value={period} onChange={(id) => setPeriod(id as typeof period)} />
       {period === 'custom' ? (
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
           <TextInput
             value={customStart}
             onChangeText={setCustomStart}
             placeholder="YYYY-MM-DD"
-            style={chipInput}
+            placeholderTextColor={colors.muted}
+            style={lineInput}
           />
-          <TextInput value={customEnd} onChangeText={setCustomEnd} placeholder="YYYY-MM-DD" style={chipInput} />
-          <Pressable
-            onPress={() => setCustomRange({ start: customStart, end: customEnd })}
-            style={{ justifyContent: 'center' }}>
-            <Text style={{ color: colors.forest, fontWeight: '600' }}>Apply</Text>
+          <TextInput
+            value={customEnd}
+            onChangeText={setCustomEnd}
+            placeholder="YYYY-MM-DD"
+            placeholderTextColor={colors.muted}
+            style={lineInput}
+          />
+          <Pressable onPress={() => setCustomRange({ start: customStart, end: customEnd })} style={{ paddingBottom: 8 }}>
+            <Text style={{ color: colors.stamp, fontWeight: '600', fontFamily: fonts.sans }}>Apply</Text>
           </Pressable>
         </View>
       ) : null}
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        <Kpi label="Spent" value={formatZarFromCents(spent)} />
-        <Kpi label="Slips" value={String(real.length)} />
-        <Kpi label="Business km" value={String(km)} />
-        <Kpi label="Evidence outstanding" value={String(outstanding)} />
-      </View>
+      <StatStrip
+        items={[
+          { label: 'Spent', value: formatZarFromCents(spent) },
+          { label: 'Slips', value: String(real.length) },
+          { label: 'Business km', value: String(km) },
+          { label: 'Evidence', value: String(outstanding) },
+        ]}
+      />
 
       {byCategory.length ? (
-        <Card>
-          <Text style={{ fontWeight: '600', color: colors.ink }}>Category</Text>
+        <View style={{ gap: 8 }}>
+          <Text style={sectionLabel}>Category</Text>
           {byCategory.slice(0, 6).map(([cat, cents]) => {
             const pct = spent ? Math.round((cents / spent) * 100) : 0;
             return (
               <View key={cat} style={{ gap: 4 }}>
-                <Text style={{ color: colors.muted, fontSize: 13 }}>
-                  {CATEGORY_LABELS[cat as keyof typeof CATEGORY_LABELS]} · {formatZarFromCents(cents)}
-                </Text>
-                <View style={{ height: 8, backgroundColor: colors.chip, borderRadius: 8 }}>
-                  <View style={{ width: `${pct}%`, height: 8, backgroundColor: colors.forest, borderRadius: 8 }} />
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={{ color: colors.muted, fontSize: 13, fontFamily: fonts.sans }}>
+                    {CATEGORY_LABELS[cat as keyof typeof CATEGORY_LABELS]}
+                  </Text>
+                  <Text style={{ color: colors.ink, fontSize: 13, fontFamily: fonts.mono }}>
+                    {formatZarFromCents(cents)}
+                  </Text>
+                </View>
+                <View style={{ height: 2, backgroundColor: colors.line }}>
+                  <View style={{ width: `${pct}%`, height: 2, backgroundColor: colors.stamp }} />
                 </View>
               </View>
             );
           })}
-        </Card>
+        </View>
       ) : null}
 
       {monthly.length ? (
-        <Card>
-          <Text style={{ fontWeight: '600' }}>This financial year</Text>
+        <View style={{ gap: 4 }}>
+          <Text style={sectionLabel}>This financial year</Text>
           {monthly.map(([month, cents]) => (
-            <Text key={month} style={{ color: colors.muted }}>
-              {month} · {formatZarFromCents(cents)}
-            </Text>
+            <View key={month} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <Text style={{ color: colors.muted, fontFamily: fonts.mono, fontSize: 13 }}>{month}</Text>
+              <Text style={{ color: colors.ink, fontFamily: fonts.mono, fontSize: 13 }}>
+                {formatZarFromCents(cents)}
+              </Text>
+            </View>
           ))}
-        </Card>
+        </View>
       ) : null}
 
       {snapshot.health.map((line) => (
-        <Text key={line} style={{ color: colors.warn }}>
+        <Text key={line} style={{ color: colors.warnInk, fontFamily: fonts.sans, fontSize: 14, lineHeight: 20 }}>
           {line}
         </Text>
       ))}
 
       {snapshot.dueRecurring.map((item) => (
-        <Card key={item.id}>
-          <Text style={{ fontSize: 16, color: colors.ink }}>
-            {item.payee} — {formatZarFromCents(item.amountCents)} due today
+        <View key={item.id} style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
+          <Text style={{ fontSize: 16, color: colors.ink, fontFamily: fonts.sans }}>
+            {item.payee} {formatZarFromCents(item.amountCents)} due today
           </Text>
           <PrimaryButton
             label={COPY.confirm}
@@ -182,11 +202,11 @@ export default function DashboardScreen() {
               await refresh();
             }}
           />
-        </Card>
+        </View>
       ))}
 
       {showMove && moveOffer ? (
-        <Card>
+        <View style={{ gap: 8 }}>
           {otherBusinesses.map((biz) => (
             <SecondaryButton
               key={biz.id}
@@ -208,7 +228,7 @@ export default function DashboardScreen() {
               }}
             />
           ))}
-        </Card>
+        </View>
       ) : null}
 
       <TextInput
@@ -216,17 +236,13 @@ export default function DashboardScreen() {
         onChangeText={setQuery}
         placeholder="Search"
         placeholderTextColor={colors.muted}
-        style={chipInput}
+        style={lineInput}
       />
 
-      <PrimaryButton label={COPY.logExpense} onPress={() => router.push('/capture')} />
-      <SecondaryButton label={COPY.logTrip} onPress={() => router.push('/confirm-trip')} />
-      <SecondaryButton label={COPY.export} onPress={() => router.push('/export')} />
-
       {example ? (
-        <Card>
-          <Text style={{ fontWeight: '600' }}>{COPY.exampleRow}</Text>
-          <Text style={{ color: colors.muted }}>{COPY.logNextSlip}</Text>
+        <View style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
+          <Text style={{ fontWeight: '600', fontFamily: fonts.sans, color: colors.ink }}>{COPY.exampleRow}</Text>
+          <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>{COPY.logNextSlip}</Text>
           <SecondaryButton
             label="Delete"
             onPress={async () => {
@@ -234,63 +250,58 @@ export default function DashboardScreen() {
               await refresh();
             }}
           />
-        </Card>
+        </View>
       ) : real.length === 0 ? (
-        <Text style={{ color: colors.muted }}>{COPY.logNextSlip}</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>{COPY.logNextSlip}</Text>
       ) : null}
 
       {filtered.expenses.map((e) => (
-        <Pressable key={e.id} onPress={() => router.push(`/expense/${e.id}`)}>
-          <Card>
-            <Text style={{ fontWeight: '600', color: colors.ink }}>
-              {e.vendor || CATEGORY_LABELS[e.category]} · {formatZarFromCents(e.amountCents)}
-            </Text>
-            <Text style={{ color: colors.muted }}>
-              {e.date} · {CATEGORY_LABELS[e.category]}
-              {e.evidenceStatus === 'outstanding' ? ' · no photo' : ''}
-            </Text>
-          </Card>
-        </Pressable>
+        <LedgerRow
+          key={e.id}
+          kicker={e.date}
+          title={e.vendor || CATEGORY_LABELS[e.category]}
+          amount={formatZarFromCents(e.amountCents)}
+          meta={`${CATEGORY_LABELS[e.category]}${e.evidenceStatus === 'outstanding' ? ' · no photo' : ''}`}
+          onPress={() => router.push(`/expense/${e.id}`)}
+        />
       ))}
       {filtered.trips.map((t) => {
         const vehicle = snapshot.vehicles.find((v) => v.id === t.vehicleId);
         return (
-          <Pressable key={t.id} onPress={() => router.push(`/trip/${t.id}`)}>
-            <Card>
-              <Text style={{ fontWeight: '600' }}>
-                {t.fromPlace} → {t.toPlace} · {t.tripKm} km
-              </Text>
-              <Text style={{ color: colors.muted }}>
-                {t.date} · {vehicle ? vehicleListLabel(vehicle) : ''} · {t.reason}
-              </Text>
-            </Card>
-          </Pressable>
+          <LedgerRow
+            key={t.id}
+            kicker={t.date}
+            title={`${t.fromPlace} to ${t.toPlace}`}
+            amount={`${t.tripKm} km`}
+            meta={`${vehicle ? vehicleListLabel(vehicle) : ''} · ${t.reason}`}
+            onPress={() => router.push(`/trip/${t.id}`)}
+          />
         );
       })}
 
-      <View style={{ height: space.md }} />
-      <SecondaryButton label="Evidence outstanding" onPress={() => router.push('/evidence')} />
-      <SecondaryButton label="Settings" onPress={() => router.push('/settings')} />
+      <GhostButton label="Evidence outstanding" onPress={() => router.push('/evidence')} />
+      <GhostButton label="Settings" onPress={() => router.push('/settings')} />
     </Screen>
   );
 }
 
-function Kpi({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={{ minWidth: 140, flexGrow: 1, backgroundColor: colors.surface, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.line }}>
-      <Text style={{ color: colors.muted, fontSize: 12 }}>{label}</Text>
-      <Text style={{ fontSize: 20, fontWeight: '700', color: colors.ink }}>{value}</Text>
-    </View>
-  );
-}
+const sectionLabel = {
+  fontFamily: fonts.sans,
+  fontSize: 13,
+  fontWeight: '500' as const,
+  color: colors.muted,
+};
 
-const chipInput = {
+const lineInput = {
   flex: 1,
-  borderWidth: 1,
+  borderWidth: 0,
+  borderBottomWidth: 1,
   borderColor: colors.line,
-  backgroundColor: colors.surface,
-  borderRadius: 10,
-  paddingHorizontal: 12,
-  paddingVertical: 10,
+  backgroundColor: 'transparent',
+  borderRadius: 0,
+  paddingHorizontal: 0,
+  paddingVertical: 8,
   color: colors.ink,
+  fontFamily: fonts.sans,
+  fontSize: 16,
 };

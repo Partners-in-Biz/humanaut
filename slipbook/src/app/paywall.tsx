@@ -4,7 +4,7 @@ import { COPY } from '@/domain/copy';
 import { DisclaimerBox } from '@/components/forms';
 import { Body, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function PaywallScreen() {
   const { snapshot, book, refresh, showToast } = useApp();
@@ -23,7 +23,7 @@ export default function PaywallScreen() {
       <Body>R99 / month or R1,010 / year (15% off). Cloud, three businesses, year pack, second photo.</Body>
       <PrimaryButton label="R99 / month" onPress={() => void buy('month')} />
       <SecondaryButton label="R1,010 / year" onPress={() => void buy('year')} />
-      <Text style={{ color: colors.muted }}>{COPY.creditsOnlyPayForAi}</Text>
+      <Text style={{ color: colors.muted, fontFamily: fonts.sans, lineHeight: 20 }}>{COPY.creditsOnlyPayForAi}</Text>
       <SecondaryButton label="Buy 100 credits — R50" onPress={() => router.push('/credits')} />
       <DisclaimerBox />
     </Screen>

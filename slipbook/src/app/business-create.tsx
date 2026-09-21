@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { COPY } from '@/domain/copy';
 import { AdditionalInformation, DisclaimerBox } from '@/components/forms';
-import { ErrorText, Field, PrimaryButton, Screen, Title } from '@/components/ui';
+import { ChoiceWrap, ErrorText, Field, Label, PrimaryButton, RadioRow, Screen, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
 import type { VatStatus } from '@/domain/vat';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 import { AppError } from '@/services/logbook';
 
 const MONTHS = [
@@ -64,35 +64,25 @@ export default function BusinessCreateScreen() {
     <Screen businessName={snapshot?.business?.name}>
       <Title>Your business</Title>
       <Field label="Business name" value={name} onChangeText={setName} />
-      <Text style={{ color: colors.muted, fontWeight: '600' }}>Financial year-end month</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-        {MONTHS.map((label, idx) => (
-          <Pressable
-            key={label}
-            onPress={() => setFy(idx + 1)}
-            style={{
-              paddingVertical: 8,
-              paddingHorizontal: 10,
-              borderRadius: 8,
-              backgroundColor: fy === idx + 1 ? colors.forest : colors.chip,
-            }}>
-            <Text style={{ color: fy === idx + 1 ? colors.white : colors.ink, fontSize: 13 }}>{label.slice(0, 3)}</Text>
-          </Pressable>
-        ))}
-      </View>
-      <Text style={{ color: colors.muted, fontWeight: '600' }}>VAT status</Text>
+      <Label>Financial year-end month</Label>
+      <ChoiceWrap
+        options={MONTHS.map((label, idx) => ({ id: String(idx + 1), label: label.slice(0, 3) }))}
+        value={String(fy)}
+        onChange={(id) => setFy(Number(id))}
+      />
+      <Label>VAT status</Label>
       {VAT.map((opt) => (
-        <Pressable key={opt.id} onPress={() => setVatStatus(opt.id)}>
-          <Text style={{ color: vatStatus === opt.id ? colors.forest : colors.ink, fontSize: 16 }}>
-            {vatStatus === opt.id ? '● ' : '○ '}
-            {opt.label}
-          </Text>
-        </Pressable>
+        <RadioRow
+          key={opt.id}
+          selected={vatStatus === opt.id}
+          label={opt.label}
+          onPress={() => setVatStatus(opt.id)}
+        />
       ))}
       {vatStatus !== 'none' ? (
         <Field label="VAT number" value={vatNumber} onChangeText={setVatNumber} autoCapitalize="characters" />
       ) : null}
-      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19 }}>{COPY.vatHelp}</Text>
+      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 19, fontFamily: fonts.sans }}>{COPY.vatHelp}</Text>
       <AdditionalInformation>
         <Field label="Trading name" value={tradingName} onChangeText={setTradingName} />
         <Field

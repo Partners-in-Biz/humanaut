@@ -1,9 +1,9 @@
 import { Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { vehicleListLabel } from '@/domain/vehicles';
-import { Body, Card, Screen, SecondaryButton, Title } from '@/components/ui';
+import { Body, Screen, SecondaryButton, Title } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
-import { colors } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function TripDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,15 +21,17 @@ export default function TripDetailScreen() {
   return (
     <Screen businessName={snapshot?.business?.name}>
       <Title>
-        {trip.fromPlace} → {trip.toPlace}
+        {trip.fromPlace} to {trip.toPlace}
       </Title>
-      <Card>
-        <Text style={{ fontSize: 20, fontWeight: '700' }}>{trip.tripKm} km</Text>
-        <Text style={{ color: colors.muted }}>{trip.date}</Text>
-        {vehicle ? <Text>{vehicleListLabel(vehicle)}</Text> : null}
-        <Text>{trip.reason}</Text>
-        <Text style={{ color: colors.muted }}>Posted. Changes need a request.</Text>
-      </Card>
+      <Text style={{ fontSize: 28, fontFamily: fonts.mono, fontWeight: '500', color: colors.ink }}>
+        {trip.tripKm} km
+      </Text>
+      <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>{trip.date}</Text>
+      {vehicle ? (
+        <Text style={{ fontFamily: fonts.sans, color: colors.ink }}>{vehicleListLabel(vehicle)}</Text>
+      ) : null}
+      <Text style={{ fontFamily: fonts.sans, color: colors.ink }}>{trip.reason}</Text>
+      <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Posted. Changes need a request.</Text>
       <SecondaryButton
         label="Request a change"
         onPress={() =>
