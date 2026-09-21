@@ -12,7 +12,7 @@ import type {
   User,
   Vehicle,
 } from '@/domain/types';
-import { openExpoDb } from '@/db/expo';
+import { openDb } from '@/db/open';
 import { Logbook, localOnlyCloud } from '@/services/logbook';
 import { loadSession, saveSession, clearSession } from '@/session/persist';
 
@@ -79,7 +79,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const db = await openExpoDb();
+      const db = await openDb();
       const next = new Logbook(db, localOnlyCloud);
       if (!alive) return;
       setBook(next);

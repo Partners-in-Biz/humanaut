@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Image, Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { COPY } from '@/domain/copy';
@@ -20,6 +20,8 @@ export default function ConfirmExpenseScreen() {
   const initial = getExpenseDraft();
   const [date, setDate] = useState(initial?.date ?? todayIso());
   const [amount, setAmount] = useState(initial?.amount ?? '');
+  const amountRef = useRef(amount);
+  amountRef.current = amount;
   const [vatAmount, setVatAmount] = useState(initial?.vatAmount ?? '');
   const [category, setCategory] = useState(initial?.category ?? 'other');
   const [vendor, setVendor] = useState(initial?.vendor ?? '');
@@ -67,7 +69,7 @@ export default function ConfirmExpenseScreen() {
 
   async function save() {
     if (!book || !snapshot?.user || !snapshot.business) return;
-    const cents = parseAmountToCents(amount);
+    const cents = parseAmountToCents(amountRef.current);
     if (cents == null) {
       setError('Amount is required.');
       return;
@@ -123,7 +125,7 @@ export default function ConfirmExpenseScreen() {
         <Text style={{ color: colors.muted }}>No slip attached</Text>
       )}
       <Field label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-      <Field label="Amount" value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="450,00" />
+      <Field label="Amount" value={amount} onChangeText={setAmount} placeholder="450,00" />
       <Text style={{ color: colors.muted, fontWeight: '600' }}>Category</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {CATEGORIES.map((id) => (

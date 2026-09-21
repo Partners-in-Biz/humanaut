@@ -110,6 +110,13 @@ export function Field({
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onChange={(event) => {
+          const next =
+            'nativeEvent' in event && event.nativeEvent && 'text' in event.nativeEvent
+              ? String(event.nativeEvent.text)
+              : String((event as { target?: { value?: string } }).target?.value ?? '');
+          if (next !== value) onChangeText(next);
+        }}
         placeholder={placeholder}
         placeholderTextColor={colors.muted}
         keyboardType={keyboardType}
