@@ -69,3 +69,17 @@ export function isCategory(value: string): value is Category {
 export function needsEntertainmentNote(category: Category): boolean {
   return category === 'client_entertainment';
 }
+
+/** Labels that match what the user has started typing. Empty query returns nothing. */
+export function suggestCategories(query: string): { id: Category; label: string }[] {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return CATEGORIES.map((id) => ({ id, label: CATEGORY_LABELS[id] }))
+    .filter((row) => row.label.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const as = a.label.toLowerCase().startsWith(q) ? 0 : 1;
+      const bs = b.label.toLowerCase().startsWith(q) ? 0 : 1;
+      return as - bs || a.label.localeCompare(b.label);
+    })
+    .slice(0, 8);
+}

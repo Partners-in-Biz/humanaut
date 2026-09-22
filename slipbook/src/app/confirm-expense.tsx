@@ -2,17 +2,15 @@ import { useMemo, useRef, useState } from 'react';
 import { Image, Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { COPY } from '@/domain/copy';
-import { CATEGORIES, CATEGORY_LABELS, needsEntertainmentNote, SOFT_NOTE_CATEGORIES } from '@/domain/categories';
+import { CATEGORY_LABELS, needsEntertainmentNote, SOFT_NOTE_CATEGORIES, suggestCategories, type Category } from '@/domain/categories';
 import { parseAmountToCents } from '@/domain/money';
 import { todayIso } from '@/lib/id';
 import { isVatRegistered } from '@/domain/vat';
 import { secondPhotoAllowed } from '@/domain/caps';
 import { AdditionalInformation } from '@/components/forms';
 import {
-  ChoiceWrap,
   ErrorText,
   Field,
-  Label,
   PrimaryButton,
   Screen,
   SecondaryButton,
@@ -33,7 +31,12 @@ export default function ConfirmExpenseScreen() {
   const amountRef = useRef(amount);
   amountRef.current = amount;
   const [vatAmount, setVatAmount] = useState(initial?.vatAmount ?? '');
-  const [category, setCategory] = useState(initial?.category ?? 'other');
+  const [category, setCategory] = useState<Category | null>(
+    initial?.category && initial.category !== 'other' ? initial.category : null,
+  );
+  const [categoryQuery, setCategoryQuery] = useState(
+    initial?.category && initial.category !== 'other' ? CATEGORY_LABELS[initial.category] : '',
+  );
   const [vendor, setVendor] = useState(initial?.vendor ?? '');
   const [whoWith, setWhoWith] = useState(initial?.whoWith ?? '');
   const [clientJob, setClientJob] = useState(initial?.clientJob ?? '');
@@ -68,6 +71,19 @@ export default function ConfirmExpenseScreen() {
     );
   }, [amount, date, vendor, snapshot]);
 
+  async function onCategoryText(text: string) {
+    setCategoryQuery(text);
+    const exact = suggestCategories(text).find((row) => row.label.toLowerCase() === text.trim().toLowerCase());
+    setCategory(exact?.id ?? null);
+  }
+
+  function pickCategory(label: string) {
+    const hit = suggestCategories(categoryQuery).find((row) => row.label === label);
+    if (!hit) return;
+    setCategoryQuery(hit.label);
+    setCategory(hit.id);
+  }
+
   async function onVendor(text: string) {
     setVendor(text);
     if (!book || !snapshot?.business || text.length < 1) {
@@ -82,6 +98,10 @@ export default function ConfirmExpenseScreen() {
     const cents = parseAmountToCents(amountRef.current);
     if (cents == null) {
       setError('Amount is required.');
+      return;
+    }
+    if (!category) {
+      setError('Pick an expense from the list.');
       return;
     }
     const vatCents = vatOn ? parseAmountToCents(vatAmount) : null;
@@ -143,27 +163,30 @@ export default function ConfirmExpenseScreen() {
       ) : (
         <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>No slip attached</Text>
       )}
-      <Field label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
-      <Field label="Amount" value={amount} onChangeText={setAmount} placeholder="450,00" />
-      <Label>Category</Label>
-      <ChoiceWrap
-        options={CATEGORIES.map((id) => ({ id, label: CATEGORY_LABELS[id] }))}
-        value={category}
-        onChange={(id) => setCategory(id as typeof category)}
+      <Field boxed label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
+      <Field boxed label="Amount" value={amount} onChangeText={setAmount} placeholder="450,00" />
+      <Field
+        boxed
+        label="Expense"
+        value={categoryQuery}
+        onChangeText={(text) => void onCategoryText(text)}
+        onPickSuggestion={pickCategory}
+        placeholder="Start typing"
+        suggestions={suggestCategories(categoryQuery).map((row) => row.label)}
       />
-      {vatOn ? (
-        <>
-          <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Amount includes VAT</Text>
-          <Field label="VAT amount" value={vatAmount} onChangeText={setVatAmount} keyboardType="decimal-pad" />
-        </>
-      ) : null}
-      {needsEntertainmentNote(category) ? (
-        <Field label="Who you were with" value={whoWith} onChangeText={setWhoWith} />
-      ) : null}
-      {SOFT_NOTE_CATEGORIES.includes(category) ? (
+      {category && SOFT_NOTE_CATEGORIES.includes(category) ? (
         <Text style={{ color: colors.muted, fontSize: 13, fontFamily: fonts.sans, lineHeight: 19 }}>
           {COPY.softCategory}
         </Text>
+      ) : null}
+      {vatOn ? (
+        <>
+          <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Amount includes VAT</Text>
+          <Field boxed label="VAT amount" value={vatAmount} onChangeText={setVatAmount} keyboardType="decimal-pad" />
+        </>
+      ) : null}
+      {category && needsEntertainmentNote(category) ? (
+        <Field boxed label="Who you were with" value={whoWith} onChangeText={setWhoWith} />
       ) : null}
 
       {poorPhoto ? <WarnBanner>{COPY.poorPhoto}</WarnBanner> : null}
@@ -181,23 +204,26 @@ export default function ConfirmExpenseScreen() {
       ) : null}
 
       <AdditionalInformation>
-        <Field label="Vendor" value={vendor} onChangeText={(t) => void onVendor(t)} />
-        {vendorHits.map((hit) => (
-          <Pressable key={hit} onPress={() => setVendor(hit)}>
-            <Text style={{ color: colors.stamp, fontFamily: fonts.sans }}>{hit}</Text>
-          </Pressable>
-        ))}
-        {!needsEntertainmentNote(category) ? (
-          <Field label="Who you were with" value={whoWith} onChangeText={setWhoWith} />
+        <Field
+          boxed
+          label="Vendor"
+          value={vendor}
+          onChangeText={(t) => void onVendor(t)}
+          suggestions={vendorHits}
+          onPickSuggestion={(hit) => void onVendor(hit)}
+          placeholder="Start typing"
+        />
+        {!category || !needsEntertainmentNote(category) ? (
+          <Field boxed label="Who you were with" value={whoWith} onChangeText={setWhoWith} />
         ) : null}
-        <Field label="Client / job" value={clientJob} onChangeText={setClientJob} />
-        <Field label="Payment method" value={paymentMethod} onChangeText={setPaymentMethod} />
+        <Field boxed label="Client / job" value={clientJob} onChangeText={setClientJob} />
+        <Field boxed label="Payment method" value={paymentMethod} onChangeText={setPaymentMethod} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ color: colors.ink, fontFamily: fonts.sans }}>Billable</Text>
           <Switch value={billable} onValueChange={setBillable} />
         </View>
-        <Field label="Split %" value={splitPercent} onChangeText={setSplitPercent} keyboardType="decimal-pad" />
-        <Field label="Notes" value={notes} onChangeText={setNotes} multiline />
+        <Field boxed label="Split %" value={splitPercent} onChangeText={setSplitPercent} keyboardType="decimal-pad" />
+        <Field boxed label="Notes" value={notes} onChangeText={setNotes} multiline />
         {snapshot?.user && secondPhotoAllowed(snapshot.user.plan) ? (
           <SecondaryButton
             label={photoUri2 ? 'Second photo attached' : 'Add second photo'}

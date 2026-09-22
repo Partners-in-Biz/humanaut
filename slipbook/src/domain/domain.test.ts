@@ -17,6 +17,7 @@ import { formatZarFromCents, parseAmountToCents } from '../domain/money.ts';
 import { freeExportWindow, fyRange, periodFullyInside } from '../domain/periods.ts';
 import { tripReasonError } from '../domain/reasons.ts';
 import { expenseVatFieldsRequired } from '../domain/vat.ts';
+import { isCategory, suggestCategories } from '../domain/categories.ts';
 import { vehicleListLabel } from '../domain/vehicles.ts';
 
 describe('money', () => {
@@ -219,6 +220,18 @@ describe('extractReceipt port', () => {
     const result = await extractReceipt({ uri: 'file://a.jpg' });
     assert.equal(called, 1);
     assert.equal(result.amountCents, 1000);
+  });
+});
+
+describe('categories', () => {
+  it('suggests expense labels once typing starts', () => {
+    assert.deepEqual(suggestCategories(''), []);
+    assert.deepEqual(suggestCategories('   '), []);
+    const fuel = suggestCategories('fuel').map((row) => row.label);
+    assert.ok(fuel.includes('Travel / fuel'));
+    const soft = suggestCategories('soft').map((row) => row.id);
+    assert.deepEqual(soft, ['software_subs']);
+    assert.equal(isCategory('software_subs'), true);
   });
 });
 

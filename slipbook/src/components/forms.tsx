@@ -8,16 +8,30 @@ export function AdditionalInformation({ children }: { children: ReactNode }) {
   const { additionalInfoOpen, setAdditionalInfoOpen } = useApp();
   return (
     <View style={{ gap: 10 }}>
-      <Pressable onPress={() => setAdditionalInfoOpen(true)} style={{ paddingVertical: 8 }}>
+      <Pressable
+        onPress={() => setAdditionalInfoOpen(true)}
+        style={{
+          borderWidth: 1,
+          borderColor: colors.line,
+          borderRadius: radius,
+          paddingHorizontal: 12,
+          paddingVertical: 12,
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          backgroundColor: colors.paper,
+        }}>
         <Text
           style={{
-            color: colors.stamp,
+            color: colors.ink,
             fontWeight: '600',
             fontSize: 16,
             fontFamily: fonts.sans,
           }}>
           {COPY.additionalInformation}
-          {additionalInfoOpen ? '' : ' ▾'}
+        </Text>
+        <Text style={{ color: colors.stamp, fontFamily: fonts.sans, fontSize: 16 }}>
+          {additionalInfoOpen ? '' : '▾'}
         </Text>
       </Pressable>
       {additionalInfoOpen ? <View style={{ gap: 12 }}>{children}</View> : null}

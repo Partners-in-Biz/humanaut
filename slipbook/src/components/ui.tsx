@@ -126,6 +126,9 @@ export function Field({
   keyboardType,
   multiline,
   autoCapitalize,
+  boxed,
+  suggestions,
+  onPickSuggestion,
 }: {
   label: string;
   value: string;
@@ -134,9 +137,14 @@ export function Field({
   keyboardType?: TextInputProps['keyboardType'];
   multiline?: boolean;
   autoCapitalize?: TextInputProps['autoCapitalize'];
+  boxed?: boolean;
+  suggestions?: string[];
+  onPickSuggestion?: (value: string) => void;
 }) {
+  const typed = value.trim().toLowerCase();
+  const visible = (suggestions ?? []).filter((item) => item.toLowerCase() !== typed);
   return (
-    <View style={styles.field}>
+    <View style={[styles.field, boxed && styles.fieldBlock]}>
       <Text style={styles.fieldLabel}>{label}</Text>
       <TextInput
         value={value}
@@ -153,8 +161,24 @@ export function Field({
         keyboardType={keyboardType}
         multiline={multiline}
         autoCapitalize={autoCapitalize}
-        style={[styles.input, multiline && { minHeight: 80, textAlignVertical: 'top' }]}
+        style={[
+          styles.input,
+          boxed && styles.inputBoxed,
+          multiline && { minHeight: 80, textAlignVertical: 'top' },
+        ]}
       />
+      {visible.length ? (
+        <View style={styles.suggestList}>
+          {visible.map((item) => (
+            <Pressable
+              key={item}
+              onPress={() => onPickSuggestion?.(item)}
+              style={styles.suggestRow}>
+              <Text style={styles.suggestLabel}>{item}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -430,6 +454,33 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   field: { gap: 4 },
+  fieldBlock: {
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius,
+    paddingHorizontal: 12,
+    paddingTop: 10,
+    paddingBottom: 6,
+    backgroundColor: colors.paper,
+    gap: 2,
+  },
+  inputBoxed: {
+    borderBottomWidth: 0,
+    paddingVertical: 6,
+  },
+  suggestList: {
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    marginTop: 4,
+  },
+  suggestRow: {
+    paddingVertical: 8,
+  },
+  suggestLabel: {
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    color: colors.ink,
+  },
   fieldLabel: {
     fontFamily: fonts.sans,
     fontSize: 13,
