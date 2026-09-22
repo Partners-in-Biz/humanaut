@@ -69,6 +69,35 @@ export function periodFullyInside(inner: { start: string; end: string }, outer: 
   return inner.start >= outer.start && inner.end <= outer.end;
 }
 
+export function isIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const parsed = new Date(year, month - 1, day);
+  return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day;
+}
+
+export function resolveDashboardRange(
+  period: DashboardPeriodKind,
+  customRange: { start: string; end: string } | null,
+  fyEndMonth: number,
+  today = new Date(),
+): { start: string; end: string } {
+  if (period === 'last_7') return last7Range(today);
+  if (period === 'this_month') return monthRange(today);
+  if (period === 'custom') {
+    if (
+      customRange &&
+      isIsoDate(customRange.start) &&
+      isIsoDate(customRange.end) &&
+      customRange.start <= customRange.end
+    ) {
+      return customRange;
+    }
+    return monthRange(today);
+  }
+  return fyRange(today, fyEndMonth);
+}
+
 export function dateInRange(date: string, range: { start: string; end: string }): boolean {
   return date >= range.start && date <= range.end;
 }

@@ -1,15 +1,17 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { COPY } from '@/domain/copy';
 import { colors, fonts, radius } from '@/theme';
 import { useApp } from '@/session/AppProvider';
 
 export function AdditionalInformation({ children }: { children: ReactNode }) {
-  const { additionalInfoOpen, setAdditionalInfoOpen } = useApp();
+  const [open, setOpen] = useState(false);
   return (
     <View style={{ gap: 10 }}>
       <Pressable
-        onPress={() => setAdditionalInfoOpen(true)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen((value) => !value)}
         style={{
           borderWidth: 1,
           borderColor: colors.line,
@@ -30,11 +32,9 @@ export function AdditionalInformation({ children }: { children: ReactNode }) {
           }}>
           {COPY.additionalInformation}
         </Text>
-        <Text style={{ color: colors.navy, fontFamily: fonts.sans, fontSize: 16 }}>
-          {additionalInfoOpen ? '' : '▾'}
-        </Text>
+        <Text style={{ color: colors.navy, fontFamily: fonts.sans, fontSize: 16 }}>{open ? '▴' : '▾'}</Text>
       </Pressable>
-      {additionalInfoOpen ? <View style={{ gap: 12 }}>{children}</View> : null}
+      {open ? <View style={{ gap: 12 }}>{children}</View> : null}
     </View>
   );
 }

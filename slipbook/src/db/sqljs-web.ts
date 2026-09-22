@@ -6,6 +6,8 @@ import type { Db, RunResult } from './types';
 const STORAGE_KEY = 'slipbook.sqljs.v1';
 
 function persist(db: SqlJsDatabase) {
+  const storage = globalThis.localStorage;
+  if (!storage) return;
   try {
     const bytes = db.export();
     let binary = '';
@@ -13,9 +15,9 @@ function persist(db: SqlJsDatabase) {
     for (let i = 0; i < bytes.length; i += chunk) {
       binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
     }
-    globalThis.localStorage?.setItem(STORAGE_KEY, btoa(binary));
+    storage.setItem(STORAGE_KEY, btoa(binary));
   } catch {
-    // Persistence is best-effort on web.
+    throw new Error('Could not store this on the phone. Free some space and try again.');
   }
 }
 

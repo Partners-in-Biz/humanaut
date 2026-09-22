@@ -1,5 +1,5 @@
 import { PLAN_CAPS, wouldExceedCap, secondPhotoAllowed, type Plan } from '@/domain/caps';
-import type { Category } from '@/domain/categories';
+import { isCategory, type Category } from '@/domain/categories';
 import { COPY } from '@/domain/copy';
 import {
   canCallVision,
@@ -13,7 +13,7 @@ import {
 import { isDuplicateExpense } from '@/domain/duplicates';
 import { extractReceipt, type ExtractedReceipt, type ReceiptImage } from '@/domain/extractReceipt';
 import { homeOfficePercent } from '@/domain/homeOffice';
-import { dateInRange, monthRange } from '@/domain/periods';
+import { dateInRange, isIsoDate, monthRange } from '@/domain/periods';
 import { tripReasonError } from '@/domain/reasons';
 import type {
   Asset,
@@ -387,7 +387,9 @@ export class Logbook {
     const business = await this.requireBusiness(input.businessId);
     const warnings: string[] = [];
 
-    if (!input.date) throw new AppError('validation', 'Date is required.');
+    if (!input.date || !isIsoDate(input.date)) {
+      throw new AppError('validation', 'Use a date like 2026-09-21.');
+    }
     if (!input.amountCents && input.amountCents !== 0) throw new AppError('validation', 'Amount is required.');
     if (!input.isExample && input.amountCents <= 0) throw new AppError('validation', 'Amount is required.');
     if (!input.category) throw new AppError('validation', 'Category is required.');
@@ -529,6 +531,9 @@ export class Logbook {
 
   async saveTrip(userId: string, input: SaveTripInput): Promise<{ trip: Trip; toast: string }> {
     const user = await this.requireUser(userId);
+    if (!input.date || !isIsoDate(input.date)) {
+      throw new AppError('validation', 'Use a date like 2026-09-21.');
+    }
     if (!input.fromPlace.trim() || !input.toPlace.trim()) {
       throw new AppError('validation', 'From and to are required.');
     }
@@ -664,6 +669,19 @@ export class Logbook {
     newBusinessId?: string | null;
   }): Promise<ChangeRequest> {
     if (!input.why.trim()) throw new AppError('validation', 'Say why this change is needed.');
+    const expenseTarget = input.targetType === 'move_business' ? await this.getExpense(input.targetId) : null;
+    const tripTarget =
+      input.targetType === 'move_business' && !expenseTarget ? await this.getTrip(input.targetId) : null;
+    if (input.targetType === 'move_business') {
+      if (!input.newBusinessId) throw new AppError('validation', 'Choose a business.');
+      if (!expenseTarget && !tripTarget) throw new AppError('not_found', 'That row was not found.');
+    } else if (input.targetType === 'expense') {
+      assertStoredField('expense', input.field, input.newValue);
+    } else if (input.targetType === 'trip') {
+      assertStoredField('trip', input.field, input.newValue);
+    } else {
+      throw new AppError('validation', 'That field cannot be changed.');
+    }
     const cr: ChangeRequest = {
       id: createId(),
       businessId: input.businessId,
@@ -696,18 +714,21 @@ export class Logbook {
       ],
     );
 
-    if (input.targetType === 'move_business') {
-      if (!input.newBusinessId) throw new AppError('validation', 'Choose a business.');
-      await this.db.run('UPDATE expenses SET business_id = ? WHERE id = ?', [input.newBusinessId, input.targetId]);
-      await this.db.run('UPDATE trips SET business_id = ? WHERE id = ?', [input.newBusinessId, input.targetId]);
-      return cr;
-    }
-
-    if (input.targetType === 'expense') {
-      await this.applyExpenseField(input.targetId, input.field, input.newValue);
-    }
-    if (input.targetType === 'trip') {
-      await this.applyTripField(input.targetId, input.field, input.newValue);
+    try {
+      if (input.targetType === 'move_business') {
+        const table = expenseTarget ? 'expenses' : 'trips';
+        await this.db.run(`UPDATE ${table} SET business_id = ? WHERE id = ?`, [
+          input.newBusinessId,
+          input.targetId,
+        ]);
+      } else if (input.targetType === 'expense') {
+        await this.applyExpenseField(input.targetId, input.field, input.newValue);
+      } else if (input.targetType === 'trip') {
+        await this.applyTripField(input.targetId, input.field, input.newValue);
+      }
+    } catch (error) {
+      await this.db.run('DELETE FROM change_requests WHERE id = ?', [cr.id]);
+      throw error;
     }
     return cr;
   }
@@ -754,9 +775,9 @@ export class Logbook {
   async vendorSuggestions(businessId: string, query: string): Promise<string[]> {
     const rows = await this.db.all<{ vendor: string }>(
       `SELECT DISTINCT vendor FROM expenses
-       WHERE business_id = ? AND vendor IS NOT NULL AND vendor LIKE ?
+       WHERE business_id = ? AND is_example = 0 AND vendor IS NOT NULL AND vendor LIKE ? ESCAPE '\\'
        ORDER BY vendor LIMIT 8`,
-      [businessId, `%${query}%`],
+      [businessId, likeContains(query)],
     );
     return rows.map((r) => r.vendor);
   }
@@ -820,16 +841,29 @@ export class Logbook {
     );
     if (!row) throw new AppError('not_found', 'Template not found.');
     const template = mapRecurring(row);
-    const saved = await this.saveExpense(userId, {
-      businessId: template.businessId,
-      date: template.nextDueOn,
-      amountCents: template.amountCents,
-      category: template.category,
-      vendor: template.payee,
-      source: 'manual',
-    });
-    await this.advanceRecurring(template);
-    return saved.expense;
+    const nextDue = addCadence(template.nextDueOn, template.cadence);
+    const claim = await this.db.run(
+      'UPDATE recurring_templates SET next_due_on = ? WHERE id = ? AND next_due_on = ?',
+      [nextDue, template.id, template.nextDueOn],
+    );
+    if (claim.changes === 0) throw new AppError('validation', 'Already confirmed.');
+    try {
+      const saved = await this.saveExpense(userId, {
+        businessId: template.businessId,
+        date: template.nextDueOn,
+        amountCents: template.amountCents,
+        category: template.category,
+        vendor: template.payee,
+        source: 'manual',
+      });
+      return saved.expense;
+    } catch (error) {
+      await this.db.run('UPDATE recurring_templates SET next_due_on = ? WHERE id = ?', [
+        template.nextDueOn,
+        template.id,
+      ]);
+      throw error;
+    }
   }
 
   async skipRecurring(templateId: string): Promise<void> {
@@ -958,6 +992,11 @@ export class Logbook {
     range: { start: string; end: string },
     markedSentAt = nowIso(),
   ): Promise<PeriodSeal> {
+    if (!isIsoDate(range.start) || !isIsoDate(range.end) || range.start > range.end) {
+      throw new AppError('validation', 'Use a date like 2026-09-21.');
+    }
+    const existing = await this.getSeal(businessId, range);
+    if (existing) throw new AppError('validation', 'This period is already sealed.');
     const expenses = (await this.listExpenses(businessId)).filter(
       (e) => !e.isExample && dateInRange(e.date, range),
     );
@@ -1148,9 +1187,15 @@ export class Logbook {
     );
   }
 
-  async monthHealth(businessId: string, userId: string): Promise<string[]> {
+  async monthHealth(
+    businessId: string,
+    userId: string,
+    range?: { start: string; end: string },
+  ): Promise<string[]> {
     const lines: string[] = [];
-    const outstanding = await this.evidenceQueue(businessId);
+    const outstanding = (await this.evidenceQueue(businessId)).filter((expense) =>
+      range ? dateInRange(expense.date, range) : true,
+    );
     if (outstanding.length) lines.push('Missing photos');
     const vehicles = await this.listVehicles(businessId);
     for (const vehicle of vehicles) {
@@ -1165,11 +1210,12 @@ export class Logbook {
   }
 
   async search(businessId: string, query: string): Promise<{ expenses: Expense[]; trips: Trip[] }> {
-    const q = `%${query.trim()}%`;
+    const q = likeContains(query.trim());
     const expenses = (
       await this.db.all<Record<string, unknown>>(
         `SELECT * FROM expenses WHERE business_id = ? AND is_example = 0 AND (
-          IFNULL(vendor,'') LIKE ? OR IFNULL(notes,'') LIKE ? OR category LIKE ? OR IFNULL(client_job,'') LIKE ?
+          IFNULL(vendor,'') LIKE ? ESCAPE '\\' OR IFNULL(notes,'') LIKE ? ESCAPE '\\'
+          OR category LIKE ? ESCAPE '\\' OR IFNULL(client_job,'') LIKE ? ESCAPE '\\'
         ) ORDER BY date DESC`,
         [businessId, q, q, q, q],
       )
@@ -1177,7 +1223,8 @@ export class Logbook {
     const trips = (
       await this.db.all<Record<string, unknown>>(
         `SELECT * FROM trips WHERE business_id = ? AND (
-          from_place LIKE ? OR to_place LIKE ? OR reason LIKE ? OR IFNULL(client_job,'') LIKE ?
+          from_place LIKE ? ESCAPE '\\' OR to_place LIKE ? ESCAPE '\\'
+          OR reason LIKE ? ESCAPE '\\' OR IFNULL(client_job,'') LIKE ? ESCAPE '\\'
         ) ORDER BY date DESC`,
         [businessId, q, q, q, q],
       )
@@ -1250,6 +1297,75 @@ export class Logbook {
 }
 
 export { PLAN_CAPS };
+
+const EXPENSE_FIELDS = new Set([
+  'date',
+  'amount_cents',
+  'vat_cents',
+  'category',
+  'vendor',
+  'who_with',
+  'client_job',
+  'payment_method',
+  'notes',
+  'billable',
+  'split_business_percent',
+  'linked_trip_id',
+]);
+
+const TRIP_FIELDS = new Set([
+  'date',
+  'from_place',
+  'to_place',
+  'reason',
+  'trip_km',
+  'open_km',
+  'close_km',
+  'notes',
+  'client_job',
+  'linked_expense_id',
+  'vehicle_id',
+]);
+
+const WHOLE_NUMBER_FIELDS = new Set([
+  'amount_cents',
+  'vat_cents',
+  'trip_km',
+  'open_km',
+  'close_km',
+  'split_business_percent',
+]);
+
+function assertStoredField(kind: 'expense' | 'trip', field: string, value: string | null): void {
+  const allowed = kind === 'expense' ? EXPENSE_FIELDS : TRIP_FIELDS;
+  if (!allowed.has(field)) throw new AppError('validation', 'That field cannot be changed.');
+  if (value == null || value.trim() === '') {
+    const required = new Set(['date', 'amount_cents', 'category', 'trip_km', 'from_place', 'to_place', 'reason']);
+    if (required.has(field)) throw new AppError('validation', 'That value is required.');
+    return;
+  }
+  if (field === 'date' && !isIsoDate(value)) {
+    throw new AppError('validation', 'Use a date like 2026-09-21.');
+  }
+  if (field === 'category' && !isCategory(value)) {
+    throw new AppError('validation', 'Pick an expense from the list.');
+  }
+  if (field === 'billable' && value !== '0' && value !== '1') {
+    throw new AppError('validation', 'Enter 0 or 1.');
+  }
+  if (WHOLE_NUMBER_FIELDS.has(field) && !/^\d+$/.test(value)) {
+    throw new AppError('validation', 'Enter a whole number.');
+  }
+  if (field === 'split_business_percent') {
+    const percent = Number(value);
+    if (percent > 100) throw new AppError('validation', 'Enter a whole number.');
+  }
+}
+
+function likeContains(query: string): string {
+  const escaped = query.replace(/\\/g, '\\\\').replace(/%/g, '\\%').replace(/_/g, '\\_');
+  return `%${escaped}%`;
+}
 
 function addCadence(iso: string, cadence: 'monthly' | 'yearly'): string {
   const [y, m, d] = iso.split('-').map(Number);

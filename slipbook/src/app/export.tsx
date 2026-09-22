@@ -12,7 +12,7 @@ import { useApp } from '@/session/AppProvider';
 import { colors, fonts } from '@/theme';
 
 export default function ExportScreen() {
-  const { snapshot, book, rangeFor, period, refresh, showToast } = useApp();
+  const { snapshot, book, rangeFor, period, setPeriod, refresh, showToast } = useApp();
   const [excel, setExcel] = useState(true);
   const [pdf, setPdf] = useState(false);
   const [seal, setSeal] = useState(false);
@@ -107,7 +107,7 @@ export default function ExportScreen() {
       <SecondaryButton
         label="This month"
         onPress={() => {
-          /* period already on dashboard */
+          setPeriod('this_month');
           router.back();
         }}
       />

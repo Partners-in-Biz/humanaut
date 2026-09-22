@@ -49,6 +49,25 @@ describe('capture and posting', () => {
       }),
       (err: unknown) => err instanceof AppError,
     );
+    assert.equal((await book.listChangeRequests(business.id)).length, 0);
+  });
+
+  it('rejects a non-ISO date before it can leave the month', async () => {
+    const { book, user, business } = await setup();
+    await assert.rejects(
+      () =>
+        book.saveExpense(user.id, {
+          businessId: business.id,
+          date: '21/09/2026',
+          amountCents: 1000,
+          category: 'other',
+          vendor: 'Bad Date Cafe',
+          source: 'manual',
+        }),
+      (err: unknown) => err instanceof AppError && /2026-09-21/.test(err.message),
+    );
+    const saved = await book.listExpenses(business.id);
+    assert.equal(saved.some((e) => e.vendor === 'Bad Date Cafe'), false);
   });
 
   it('requires entertainment one-liner and VAT when registered', async () => {
@@ -300,6 +319,76 @@ describe('seals and change requests', () => {
     });
     const moved = await book.getExpense(saved.expense.id);
     assert.equal(moved?.businessId, other.id);
+    const trip = await book.saveTrip(user.id, {
+      businessId: business.id,
+      vehicleId: (await book.createVehicle(user.id, { businessId: business.id, registration: 'CA 1' })).id,
+      date: '2026-09-21',
+      fromPlace: 'Home',
+      toPlace: 'Site',
+      reason: 'Quote follow-up for Botha Plumbing',
+      tripKm: 8,
+      source: 'manual',
+    });
+    assert.equal((await book.getTrip(trip.trip.id))?.businessId, business.id);
+  });
+
+  it('refuses a second seal of the same period', async () => {
+    const { book, user, business } = await setup();
+    const range = monthRange(new Date(2026, 8, 21));
+    await book.sealPeriod(business.id, range, '2026-09-30T10:00:00.000Z');
+    await assert.rejects(
+      () => book.sealPeriod(business.id, range, '2026-09-30T11:00:00.000Z'),
+      (err: unknown) => err instanceof AppError && /already sealed/.test(err.message),
+    );
+  });
+
+  it('treats percent in a vendor query as text and skips the example row', async () => {
+    const { book, user, business } = await setup();
+    await book.saveExpense(user.id, {
+      businessId: business.id,
+      date: '2026-09-21',
+      amountCents: 1000,
+      category: 'software_subs',
+      vendor: '100% Design',
+      source: 'manual',
+    });
+    await book.saveExpense(user.id, {
+      businessId: business.id,
+      date: '2026-09-21',
+      amountCents: 2000,
+      category: 'software_subs',
+      vendor: 'Adobe',
+      source: 'manual',
+    });
+    const wild = await book.vendorSuggestions(business.id, '%');
+    assert.deepEqual(wild, ['100% Design']);
+    const example = await book.vendorSuggestions(business.id, 'Example');
+    assert.equal(example.length, 0);
+    const found = await book.search(business.id, '%');
+    assert.equal(found.expenses.length, 1);
+    assert.equal(found.expenses[0]?.vendor, '100% Design');
+  });
+});
+
+describe('recurring confirm', () => {
+  it('posts one slip when confirm is tapped twice', async () => {
+    const { book, user, business } = await setup();
+    const template = await book.createRecurring(user.id, {
+      businessId: business.id,
+      payee: 'Adobe',
+      amountCents: 2000,
+      category: 'software_subs',
+      cadence: 'monthly',
+      nextDueOn: '2026-09-21',
+    });
+    const results = await Promise.allSettled([
+      book.confirmRecurring(user.id, template.id),
+      book.confirmRecurring(user.id, template.id),
+    ]);
+    const posted = results.filter((result) => result.status === 'fulfilled');
+    assert.equal(posted.length, 1);
+    const adobe = (await book.listExpenses(business.id)).filter((e) => e.vendor === 'Adobe');
+    assert.equal(adobe.length, 1);
   });
 });
 

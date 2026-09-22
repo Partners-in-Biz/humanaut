@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { COPY } from '@/domain/copy';
-import { fyRange, last7Range, monthRange, type DashboardPeriodKind } from '@/domain/periods';
+import { monthRange, resolveDashboardRange, type DashboardPeriodKind } from '@/domain/periods';
 import type {
   Asset,
   Business,
@@ -137,7 +137,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         book.listRecurring(business.id),
         book.getHomeOffice(business.id),
         book.dueRecurring(business.id),
-        book.monthHealth(business.id, user.id),
+        book.monthHealth(
+          business.id,
+          user.id,
+          resolveDashboardRange(period, customRange, business.fyEndMonth),
+        ),
       ]);
     setSnapshot({
       user,
@@ -152,7 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dueRecurring,
       health,
     });
-  }, [book, userId, businessId]);
+  }, [book, userId, businessId, period, customRange]);
 
   useEffect(() => {
     if (ready && book) void refresh();
@@ -202,7 +206,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             book.listRecurring(first.id),
             book.getHomeOffice(first.id),
             book.dueRecurring(first.id),
-            book.monthHealth(first.id, user.id),
+            book.monthHealth(first.id, user.id, monthRange(new Date())),
           ]);
         setSnapshot({
           user,
@@ -242,12 +246,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const rangeFor = useCallback(() => {
-    const today = new Date();
-    if (period === 'last_7') return last7Range(today);
-    if (period === 'this_month') return monthRange(today);
-    if (period === 'custom' && customRange) return customRange;
-    const fyEnd = snapshot?.business?.fyEndMonth ?? 2;
-    return fyRange(today, fyEnd);
+    return resolveDashboardRange(period, customRange, snapshot?.business?.fyEndMonth ?? 2);
   }, [period, customRange, snapshot?.business?.fyEndMonth]);
 
   const value = useMemo<AppContextValue>(

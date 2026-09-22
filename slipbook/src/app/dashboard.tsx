@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { COPY } from '@/domain/copy';
 import { CATEGORY_LABELS } from '@/domain/categories';
 import { formatZarFromCents } from '@/domain/money';
-import { dateInRange } from '@/domain/periods';
+import { dateInRange, isIsoDate } from '@/domain/periods';
 import { vehicleListLabel } from '@/domain/vehicles';
 import {
   GhostButton,
@@ -45,6 +45,8 @@ export default function DashboardScreen() {
   const [searchFocus, setSearchFocus] = useState(false);
   const [customStart, setCustomStart] = useState(customRange?.start ?? '');
   const [customEnd, setCustomEnd] = useState(customRange?.end ?? '');
+  const [customError, setCustomError] = useState<string | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const range = rangeFor();
   const expenses = snapshot?.expenses.filter((e) => (e.isExample ? true : dateInRange(e.date, range))) ?? [];
@@ -72,7 +74,7 @@ export default function DashboardScreen() {
   const filtered = query.trim()
     ? {
         expenses: real.filter((e) =>
-          `${e.vendor ?? ''} ${e.notes ?? ''} ${e.category} ${e.clientJob ?? ''}`
+          `${e.vendor ?? ''} ${e.notes ?? ''} ${e.category} ${CATEGORY_LABELS[e.category] ?? ''} ${e.clientJob ?? ''}`
             .toLowerCase()
             .includes(query.trim().toLowerCase()),
         ),
@@ -85,7 +87,7 @@ export default function DashboardScreen() {
     : { expenses: real, trips };
 
   const km = trips.reduce((s, t) => s + t.tripKm, 0);
-  const outstanding = snapshot.expenses.filter((e) => !e.isExample && e.evidenceStatus === 'outstanding').length;
+  const outstanding = real.filter((e) => e.evidenceStatus === 'outstanding').length;
   const example = snapshot.expenses.find((e) => e.isExample);
   const otherBusinesses = snapshot.businesses.filter((b) => b.id !== snapshot.business?.id);
   const showMove = moveOffer && Date.now() < moveOffer.until && otherBusinesses.length > 0;
@@ -120,10 +122,27 @@ export default function DashboardScreen() {
             placeholderTextColor={colors.muted}
             style={[lineInput, { flex: 1 }]}
           />
-          <Pressable onPress={() => setCustomRange({ start: customStart, end: customEnd })} style={{ paddingBottom: 8 }}>
+          <Pressable
+            onPress={() => {
+              if (!isIsoDate(customStart) || !isIsoDate(customEnd) || customStart > customEnd) {
+                setCustomError('Use dates like 2026-09-01.');
+                return;
+              }
+              setCustomError(null);
+              setCustomRange({ start: customStart, end: customEnd });
+            }}
+            style={{ paddingBottom: 8 }}>
             <Text style={{ color: colors.action, fontWeight: '600', fontFamily: fonts.sans }}>Apply</Text>
           </Pressable>
         </View>
+      ) : null}
+      {period === 'custom' && customError ? (
+        <Text style={{ color: colors.warning, fontFamily: fonts.sans, fontSize: 14 }}>{customError}</Text>
+      ) : null}
+      {period === 'custom' && !customRange ? (
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans, fontSize: 14 }}>
+          Apply a start and end. Until then, this month is shown.
+        </Text>
       ) : null}
 
       <Text
@@ -202,13 +221,18 @@ export default function DashboardScreen() {
           </Text>
           <PrimaryButton
             label={COPY.confirm}
+            disabled={confirmingId === item.id}
             onPress={async () => {
+              if (confirmingId) return;
+              setConfirmingId(item.id);
               try {
                 await book.confirmRecurring(snapshot.user.id, item.id);
                 await refresh();
                 showToast(COPY.savedOnThisPhone);
               } catch (e) {
-                if (e instanceof AppError && e.code === 'sealed') showToast(e.message);
+                if (e instanceof AppError && (e.code === 'sealed' || e.code === 'validation')) showToast(e.message);
+              } finally {
+                setConfirmingId(null);
               }
             }}
           />

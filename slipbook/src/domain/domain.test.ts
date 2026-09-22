@@ -14,7 +14,7 @@ import { isDuplicateExpense } from '../domain/duplicates.ts';
 import { extractReceipt, isPoorPhoto, setVisionPort } from '../domain/extractReceipt.ts';
 import { homeOfficePercent } from '../domain/homeOffice.ts';
 import { formatZarFromCents, parseAmountToCents } from '../domain/money.ts';
-import { freeExportWindow, fyRange, periodFullyInside } from '../domain/periods.ts';
+import { freeExportWindow, fyRange, isIsoDate, periodFullyInside, resolveDashboardRange } from '../domain/periods.ts';
 import { tripReasonError } from '../domain/reasons.ts';
 import { expenseVatFieldsRequired } from '../domain/vat.ts';
 import { isCategory, suggestCategories } from '../domain/categories.ts';
@@ -205,6 +205,18 @@ describe('periods', () => {
     const range = fyRange(new Date(2026, 8, 21), 2);
     assert.equal(range.start, '2026-03-01');
     assert.equal(range.end, '2027-02-28');
+  });
+  it('accepts real calendar dates only', () => {
+    assert.equal(isIsoDate('2026-09-21'), true);
+    assert.equal(isIsoDate('21/09/2026'), false);
+    assert.equal(isIsoDate('2026-02-31'), false);
+    assert.equal(isIsoDate('2026-9-1'), false);
+  });
+  it('keeps an unapplied custom period on this month', () => {
+    const today = new Date(2026, 8, 22);
+    const range = resolveDashboardRange('custom', null, 2, today);
+    assert.equal(range.start, '2026-09-01');
+    assert.equal(range.end, '2026-09-30');
   });
 });
 
