@@ -9,6 +9,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from 'react-native';
+import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, fonts, radius, space } from '@/theme';
 
@@ -22,16 +23,14 @@ export function Screen({
   footer?: ReactNode;
 }) {
   return (
-    <SafeAreaView style={styles.blotter} edges={['top', 'left', 'right']}>
-      <View style={styles.book}>
-        <View style={styles.marginRule} pointerEvents="none" />
+    <SafeAreaView style={styles.page} edges={['top', 'left', 'right']}>
+      <View style={styles.sheet}>
         {businessName ? (
-          <View style={styles.bizBar}>
-            <Text style={styles.brand}>SlipBook</Text>
+          <Pressable onPress={() => router.push('/businesses')} style={styles.bizBar}>
             <Text style={styles.bizName} numberOfLines={1}>
               {businessName}
             </Text>
-          </View>
+          </Pressable>
         ) : null}
         <ScrollView
           style={styles.scroll}
@@ -80,7 +79,7 @@ export function PrimaryButton({
       disabled={disabled}
       style={({ pressed }) => [
         styles.primary,
-        pressed && { backgroundColor: colors.stampPressed },
+        pressed && { backgroundColor: colors.actionPress },
         disabled && { opacity: 0.45 },
       ]}>
       <Text style={styles.primaryLabel}>{label}</Text>
@@ -257,19 +256,19 @@ export function RadioRow({
 }) {
   return (
     <Pressable onPress={onPress} style={styles.radioRow}>
-      <Text style={[styles.radioMark, selected && { color: colors.stamp }]}>{selected ? '●' : '○'}</Text>
-      <Text style={[styles.radioLabel, selected && { color: colors.stamp }]}>{label}</Text>
+      <Text style={[styles.radioMark, selected && { color: colors.action }]}>{selected ? '●' : '○'}</Text>
+      <Text style={[styles.radioLabel, selected && { color: colors.action }]}>{label}</Text>
     </Pressable>
   );
 }
 
-export function StatStrip({ items }: { items: { label: string; value: string }[] }) {
+export function StatStrip({ items }: { items: { label: string; value: string; tone?: 'danger' }[] }) {
   return (
     <View style={styles.statStrip}>
       {items.map((item, i) => (
         <View key={item.label} style={[styles.statCell, i > 0 && styles.statCellRule]}>
           <Text style={styles.statLabel}>{item.label}</Text>
-          <Text style={styles.statValue}>{item.value}</Text>
+          <Text style={[styles.statValue, item.tone === 'danger' && { color: colors.danger }]}>{item.value}</Text>
         </View>
       ))}
     </View>
@@ -324,78 +323,56 @@ export function Hairline() {
   return <View style={styles.hairline} />;
 }
 
-const BOOK_PAD_LEFT = 36;
-const BOOK_PAD_RIGHT = 20;
+const PAD = 20;
 
 const styles = StyleSheet.create({
-  blotter: {
+  page: {
     flex: 1,
-    backgroundColor: colors.blotter,
+    backgroundColor: colors.page,
     alignItems: 'center',
   },
-  book: {
+  sheet: {
     flex: 1,
     width: '100%',
-    maxWidth: 420,
-    backgroundColor: colors.paper,
-    position: 'relative',
-    overflow: 'hidden',
-    borderRadius: radius,
-  },
-  marginRule: {
-    position: 'absolute',
-    left: 22,
-    top: 0,
-    bottom: 0,
-    width: 2,
-    backgroundColor: colors.margin,
-    zIndex: 2,
+    maxWidth: 720,
+    backgroundColor: colors.page,
   },
   bizBar: {
-    paddingLeft: BOOK_PAD_LEFT,
-    paddingRight: BOOK_PAD_RIGHT,
-    paddingTop: 10,
-    paddingBottom: 8,
+    paddingHorizontal: PAD,
+    paddingTop: 12,
+    paddingBottom: 12,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
-    backgroundColor: colors.paper,
-  },
-  brand: {
-    fontFamily: fonts.serif,
-    fontSize: 15,
-    fontWeight: '600',
-    color: colors.stamp,
+    backgroundColor: colors.surface,
   },
   bizName: {
     fontFamily: fonts.sans,
-    fontSize: 13,
-    color: colors.muted,
-    marginTop: 2,
+    fontSize: 18,
+    fontWeight: '600',
+    color: colors.navy,
   },
   scroll: { flex: 1 },
   content: {
-    paddingLeft: BOOK_PAD_LEFT,
-    paddingRight: BOOK_PAD_RIGHT,
-    paddingTop: space.md,
+    paddingHorizontal: PAD,
+    paddingTop: space.lg,
     paddingBottom: 48,
-    gap: space.md,
+    gap: space.lg,
   },
   footer: {
-    paddingLeft: BOOK_PAD_LEFT,
-    paddingRight: BOOK_PAD_RIGHT,
+    paddingHorizontal: PAD,
     paddingTop: 12,
     paddingBottom: 16,
     borderTopWidth: 1,
     borderTopColor: colors.line,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.surface,
     gap: 8,
   },
   title: {
-    fontFamily: fonts.serif,
-    fontSize: 30,
+    fontFamily: fonts.sans,
+    fontSize: 28,
     fontWeight: '600',
     color: colors.ink,
-    lineHeight: 36,
+    lineHeight: 34,
   },
   body: {
     fontFamily: fonts.sans,
@@ -410,32 +387,33 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   amount: {
-    fontFamily: fonts.mono,
+    fontFamily: fonts.sans,
     fontSize: 16,
-    fontWeight: '500',
+    fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   primary: {
-    backgroundColor: colors.stamp,
+    backgroundColor: colors.action,
     paddingVertical: 14,
     paddingHorizontal: 18,
-    borderRadius: radius,
+    borderRadius: 12,
     alignItems: 'center',
   },
   primaryLabel: {
     fontFamily: fonts.sans,
-    color: colors.paperHi,
+    color: colors.white,
     fontSize: 16,
     fontWeight: '600',
   },
   secondary: {
     borderWidth: 1,
-    borderColor: colors.ink,
+    borderColor: colors.line,
     paddingVertical: 12,
     paddingHorizontal: 18,
-    borderRadius: radius,
+    borderRadius: 12,
     alignItems: 'center',
-    backgroundColor: colors.paper,
+    backgroundColor: colors.surface,
   },
   secondaryLabel: {
     fontFamily: fonts.sans,
@@ -449,7 +427,7 @@ const styles = StyleSheet.create({
   },
   ghostLabel: {
     fontFamily: fonts.sans,
-    color: colors.stamp,
+    color: colors.navy,
     fontSize: 15,
     fontWeight: '500',
   },
@@ -461,7 +439,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingTop: 10,
     paddingBottom: 6,
-    backgroundColor: colors.paper,
+    backgroundColor: colors.surface,
     gap: 2,
   },
   inputBoxed: {
@@ -500,11 +478,11 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   card: {
-    backgroundColor: colors.paper,
-    borderRadius: 0,
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
+    backgroundColor: colors.surface,
+    borderRadius: radius,
+    padding: space.md,
+    borderWidth: 1,
+    borderColor: colors.line,
     gap: 8,
   },
   error: {
@@ -514,43 +492,41 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   warn: {
-    backgroundColor: colors.paper,
-    paddingVertical: 8,
-    paddingLeft: 12,
-    borderLeftWidth: 3,
-    borderLeftColor: colors.margin,
+    backgroundColor: colors.tint,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 12,
   },
   warnText: {
     fontFamily: fonts.sans,
-    color: colors.ink,
+    color: colors.warning,
     fontSize: 14,
     lineHeight: 20,
   },
   tabs: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 4,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+    gap: 8,
   },
   tab: {
     paddingVertical: 8,
-    paddingHorizontal: 4,
-    marginRight: 12,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-    marginBottom: -1,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
   },
   tabOn: {
-    borderBottomColor: colors.margin,
+    backgroundColor: colors.tint,
+    borderColor: colors.action,
   },
   tabLabel: {
     fontFamily: fonts.sans,
     fontSize: 14,
-    color: colors.muted,
+    color: colors.navy,
   },
   tabLabelOn: {
-    color: colors.ink,
+    color: colors.action,
     fontWeight: '600',
   },
   choiceWrap: {
@@ -559,21 +535,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   choice: {
-    paddingVertical: 6,
-    paddingHorizontal: 2,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
   },
   choiceOn: {
-    borderBottomColor: colors.margin,
+    backgroundColor: colors.tint,
+    borderColor: colors.action,
   },
   choiceLabel: {
     fontFamily: fonts.sans,
     fontSize: 14,
-    color: colors.muted,
+    color: colors.navy,
   },
   choiceLabelOn: {
-    color: colors.ink,
+    color: colors.action,
     fontWeight: '600',
   },
   radioRow: {
@@ -617,10 +596,11 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   statValue: {
-    fontFamily: fonts.mono,
-    fontSize: 14,
-    fontWeight: '500',
+    fontFamily: fonts.sans,
+    fontSize: 16,
+    fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   ledgerRow: {
     flexDirection: 'row',
@@ -631,11 +611,12 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.line,
   },
   ledgerDate: {
-    fontFamily: fonts.mono,
-    fontSize: 12,
+    fontFamily: fonts.sans,
+    fontSize: 13,
     color: colors.muted,
-    width: 72,
+    width: 84,
     paddingTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   ledgerBody: {
     flex: 1,
@@ -654,10 +635,11 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   ledgerAmount: {
-    fontFamily: fonts.mono,
-    fontSize: 14,
-    fontWeight: '500',
+    fontFamily: fonts.sans,
+    fontSize: 15,
+    fontWeight: '600',
     color: colors.ink,
+    fontVariant: ['tabular-nums'],
   },
   linkRow: {
     flexDirection: 'row',

@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { todayIso } from '@/lib/id';
 import { pickFromCamera, pickFromLibrary } from '@/services/capture';
 import { isPoorPhoto } from '@/domain/extractReceipt';
-import { Body, GhostButton, PrimaryButton, Screen, SecondaryButton, Title } from '@/components/ui';
+import { GhostButton, PrimaryButton } from '@/components/ui';
 import { useApp } from '@/session/AppProvider';
 import { setExpenseDraft } from '@/session/drafts';
-import { colors, fonts, radius } from '@/theme';
+import { colors, fonts } from '@/theme';
 
 export default function CaptureScreen() {
   const { snapshot, book } = useApp();
@@ -75,33 +76,31 @@ export default function CaptureScreen() {
   }, [firstSaved]);
 
   return (
-    <Screen businessName={snapshot?.business?.name}>
-      <Title>Log expense</Title>
-      <Body>Take the slip. Confirm on the next screen.</Body>
-      <Pressable
-        disabled={busy}
-        onPress={() => void pickFromCamera().then((p) => toConfirm(p, false))}
-        style={{
-          borderWidth: 2,
-          borderColor: colors.ink,
-          borderRadius: radius,
-          minHeight: 180,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.paperHi,
-          opacity: busy ? 0.5 : 1,
-        }}>
-        <Text style={{ fontFamily: fonts.sans, fontSize: 16, fontWeight: '600', color: colors.ink }}>
-          {busy ? 'Working…' : 'Shutter'}
-        </Text>
-        <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.muted, marginTop: 6 }}>
-          Point at the slip
-        </Text>
-      </Pressable>
-      <SecondaryButton label="Pick file" onPress={() => void pickFromLibrary().then((p) => toConfirm(p, false))} />
-      <GhostButton label="Log without slip" onPress={() => void toConfirm(null, true)} />
-      <GhostButton label="Close" onPress={() => router.back()} />
-      <View />
-    </Screen>
+    <SafeAreaView style={{ flex: 1, backgroundColor: colors.page }} edges={['top', 'left', 'right', 'bottom']}>
+      <View style={{ flex: 1, width: '100%', maxWidth: 720, alignSelf: 'center', padding: 20, gap: 16 }}>
+        <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Text style={{ color: colors.navy, fontFamily: fonts.sans, fontSize: 16 }}>Close</Text>
+        </Pressable>
+        <View
+          style={{
+            flex: 1,
+            borderWidth: 1,
+            borderColor: colors.line,
+            borderRadius: 16,
+            backgroundColor: colors.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          <Text style={{ color: colors.muted, fontFamily: fonts.sans, fontSize: 16 }}>Point at the slip</Text>
+        </View>
+        <PrimaryButton
+          label={busy ? 'Working…' : 'Shutter'}
+          onPress={() => void pickFromCamera().then((p) => toConfirm(p, false))}
+          disabled={busy}
+        />
+        <GhostButton label="Pick file" onPress={() => void pickFromLibrary().then((p) => toConfirm(p, false))} />
+        <GhostButton label="Log without slip" onPress={() => void toConfirm(null, true)} />
+      </View>
+    </SafeAreaView>
   );
 }

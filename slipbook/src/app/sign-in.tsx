@@ -33,8 +33,7 @@ export default function SignInScreen() {
 
   return (
     <Screen>
-      <Text style={{ fontFamily: fonts.serif, fontSize: 22, fontWeight: '600', color: colors.stamp }}>SlipBook</Text>
-      <View style={{ height: 1, backgroundColor: colors.margin, width: 48 }} />
+      <Text style={{ fontFamily: fonts.sans, fontSize: 22, fontWeight: '600', color: colors.navy }}>SlipBook</Text>
       <Title>Capture proof. Hand over a file.</Title>
       <Text style={{ fontSize: 16, color: colors.muted, lineHeight: 24, fontFamily: fonts.sans }}>
         A digital logbook for South African solopreneurs. English. ZAR.

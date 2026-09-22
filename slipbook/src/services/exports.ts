@@ -278,11 +278,11 @@ export function buildPdfHtml(input: {
 
   return `<!doctype html><html><head><meta charset="utf-8" />
   <style>
-    body { font-family: Georgia, serif; color: #1c1917; padding: 32px; }
-    h1 { font-size: 28px; margin: 0 0 8px; }
-    .meta { color: #57534e; font-family: system-ui, sans-serif; font-size: 13px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 24px; font-family: system-ui, sans-serif; font-size: 12px; }
-    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #e7e5e4; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif; color: #0B1F33; padding: 32px; background: #F7F9FC; }
+    h1 { font-size: 28px; margin: 0 0 8px; color: #163A5F; }
+    .meta { color: #5C6B7A; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #D7DEE6; }
     .disclaimer { margin-top: 32px; font-size: 11px; line-height: 1.4; }
   </style></head><body>
     <h1>SlipBook</h1>

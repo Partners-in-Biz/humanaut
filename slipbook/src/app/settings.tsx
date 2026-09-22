@@ -21,7 +21,7 @@ export default function SettingsScreen() {
         <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>Renews {user.planRenewsAt.slice(0, 10)}</Text>
       ) : null}
       {user?.cloudDeleteAfter ? (
-        <Text style={{ color: colors.warnInk, fontFamily: fonts.sans, lineHeight: 20 }}>
+        <Text style={{ color: colors.warning, fontFamily: fonts.sans, lineHeight: 20 }}>
           Cloud photos will be deleted on {user.cloudDeleteAfter}
         </Text>
       ) : null}

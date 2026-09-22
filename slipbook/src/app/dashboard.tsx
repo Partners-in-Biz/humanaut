@@ -42,6 +42,7 @@ export default function DashboardScreen() {
     setMoveOffer,
   } = useApp();
   const [query, setQuery] = useState('');
+  const [searchFocus, setSearchFocus] = useState(false);
   const [customStart, setCustomStart] = useState(customRange?.start ?? '');
   const [customEnd, setCustomEnd] = useState(customRange?.end ?? '');
 
@@ -110,27 +111,39 @@ export default function DashboardScreen() {
             onChangeText={setCustomStart}
             placeholder="YYYY-MM-DD"
             placeholderTextColor={colors.muted}
-            style={lineInput}
+            style={[lineInput, { flex: 1 }]}
           />
           <TextInput
             value={customEnd}
             onChangeText={setCustomEnd}
             placeholder="YYYY-MM-DD"
             placeholderTextColor={colors.muted}
-            style={lineInput}
+            style={[lineInput, { flex: 1 }]}
           />
           <Pressable onPress={() => setCustomRange({ start: customStart, end: customEnd })} style={{ paddingBottom: 8 }}>
-            <Text style={{ color: colors.stamp, fontWeight: '600', fontFamily: fonts.sans }}>Apply</Text>
+            <Text style={{ color: colors.action, fontWeight: '600', fontFamily: fonts.sans }}>Apply</Text>
           </Pressable>
         </View>
       ) : null}
 
+      <Text
+        style={{
+          fontSize: 40,
+          lineHeight: 46,
+          fontWeight: '700',
+          color: colors.ink,
+          fontFamily: fonts.sans,
+          fontVariant: ['tabular-nums'],
+        }}>
+        {formatZarFromCents(spent)}
+      </Text>
+      <Text style={{ color: colors.muted, fontFamily: fonts.sans, fontSize: 14, marginTop: -12 }}>Spent</Text>
+
       <StatStrip
         items={[
-          { label: 'Spent', value: formatZarFromCents(spent) },
           { label: 'Slips', value: String(real.length) },
           { label: 'Business km', value: String(km) },
-          { label: 'Evidence', value: String(outstanding) },
+          { label: 'Evidence', value: String(outstanding), tone: outstanding > 0 ? 'danger' : undefined },
         ]}
       />
 
@@ -145,12 +158,12 @@ export default function DashboardScreen() {
                   <Text style={{ color: colors.muted, fontSize: 13, fontFamily: fonts.sans }}>
                     {CATEGORY_LABELS[cat as keyof typeof CATEGORY_LABELS]}
                   </Text>
-                  <Text style={{ color: colors.ink, fontSize: 13, fontFamily: fonts.mono }}>
+                  <Text style={{ color: colors.ink, fontSize: 14, fontFamily: fonts.sans, fontVariant: ['tabular-nums'] }}>
                     {formatZarFromCents(cents)}
                   </Text>
                 </View>
-                <View style={{ height: 2, backgroundColor: colors.line }}>
-                  <View style={{ width: `${pct}%`, height: 2, backgroundColor: colors.stamp }} />
+                <View style={{ height: 3, backgroundColor: colors.line, borderRadius: 2 }}>
+                  <View style={{ width: `${pct}%`, height: 3, backgroundColor: colors.navy, borderRadius: 2 }} />
                 </View>
               </View>
             );
@@ -163,8 +176,8 @@ export default function DashboardScreen() {
           <Text style={sectionLabel}>This financial year</Text>
           {monthly.map(([month, cents]) => (
             <View key={month} style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ color: colors.muted, fontFamily: fonts.mono, fontSize: 13 }}>{month}</Text>
-              <Text style={{ color: colors.ink, fontFamily: fonts.mono, fontSize: 13 }}>
+              <Text style={{ color: colors.muted, fontFamily: fonts.sans, fontSize: 14 }}>{month}</Text>
+              <Text style={{ color: colors.ink, fontFamily: fonts.sans, fontSize: 14, fontVariant: ['tabular-nums'] }}>
                 {formatZarFromCents(cents)}
               </Text>
             </View>
@@ -172,11 +185,15 @@ export default function DashboardScreen() {
         </View>
       ) : null}
 
-      {snapshot.health.map((line) => (
-        <Text key={line} style={{ color: colors.warnInk, fontFamily: fonts.sans, fontSize: 14, lineHeight: 20 }}>
-          {line}
-        </Text>
-      ))}
+      {snapshot.health.length ? (
+        <View style={{ backgroundColor: colors.tint, borderRadius: 12, padding: 12, gap: 6 }}>
+          {snapshot.health.map((line) => (
+            <Text key={line} style={{ color: colors.warning, fontFamily: fonts.sans, fontSize: 14, lineHeight: 20 }}>
+              {line}
+            </Text>
+          ))}
+        </View>
+      ) : null}
 
       {snapshot.dueRecurring.map((item) => (
         <View key={item.id} style={{ gap: 8, borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 12 }}>
@@ -234,9 +251,11 @@ export default function DashboardScreen() {
       <TextInput
         value={query}
         onChangeText={setQuery}
+        onFocus={() => setSearchFocus(true)}
+        onBlur={() => setSearchFocus(false)}
         placeholder="Search"
         placeholderTextColor={colors.muted}
-        style={lineInput}
+        style={[lineInput, searchFocus && { backgroundColor: colors.tint }]}
       />
 
       {example ? (
@@ -293,14 +312,12 @@ const sectionLabel = {
 };
 
 const lineInput = {
-  flex: 1,
-  borderWidth: 0,
-  borderBottomWidth: 1,
+  borderWidth: 1,
   borderColor: colors.line,
-  backgroundColor: 'transparent',
-  borderRadius: 0,
-  paddingHorizontal: 0,
-  paddingVertical: 8,
+  backgroundColor: colors.surface,
+  borderRadius: 12,
+  paddingHorizontal: 12,
+  paddingVertical: 12,
   color: colors.ink,
   fontFamily: fonts.sans,
   fontSize: 16,

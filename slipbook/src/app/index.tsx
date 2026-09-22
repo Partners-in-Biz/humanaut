@@ -7,8 +7,8 @@ export default function Index() {
   const { ready, authed, locked, snapshot } = useApp();
   if (!ready) {
     return (
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blotter }}>
-        <ActivityIndicator color={colors.paper} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.page }}>
+        <ActivityIndicator color={colors.action} />
       </View>
     );
   }

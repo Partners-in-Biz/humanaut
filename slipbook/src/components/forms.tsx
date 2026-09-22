@@ -19,7 +19,7 @@ export function AdditionalInformation({ children }: { children: ReactNode }) {
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
-          backgroundColor: colors.paper,
+          backgroundColor: colors.surface,
         }}>
         <Text
           style={{
@@ -30,7 +30,7 @@ export function AdditionalInformation({ children }: { children: ReactNode }) {
           }}>
           {COPY.additionalInformation}
         </Text>
-        <Text style={{ color: colors.stamp, fontFamily: fonts.sans, fontSize: 16 }}>
+        <Text style={{ color: colors.navy, fontFamily: fonts.sans, fontSize: 16 }}>
           {additionalInfoOpen ? '' : '▾'}
         </Text>
       </Pressable>
@@ -62,14 +62,14 @@ export function ToastHost() {
         left: 16,
         right: 16,
         bottom: 28,
-        backgroundColor: colors.stamp,
+        backgroundColor: colors.navy,
         padding: 14,
         borderRadius: radius,
         maxWidth: 420,
         alignSelf: 'center',
         pointerEvents: 'none',
       }}>
-      <Text style={{ color: colors.paperHi, textAlign: 'center', fontFamily: fonts.sans, fontSize: 15 }}>
+      <Text style={{ color: colors.white, textAlign: 'center', fontFamily: fonts.sans, fontSize: 15 }}>
         {toast.message}
       </Text>
     </View>

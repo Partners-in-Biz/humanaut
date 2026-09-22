@@ -3,20 +3,12 @@ import { Image, Pressable, Switch, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { COPY } from '@/domain/copy';
 import { CATEGORY_LABELS, needsEntertainmentNote, SOFT_NOTE_CATEGORIES, suggestCategories, type Category } from '@/domain/categories';
-import { parseAmountToCents } from '@/domain/money';
+import { formatZarFromCents, parseAmountToCents } from '@/domain/money';
 import { todayIso } from '@/lib/id';
 import { isVatRegistered } from '@/domain/vat';
 import { secondPhotoAllowed } from '@/domain/caps';
 import { AdditionalInformation } from '@/components/forms';
-import {
-  ErrorText,
-  Field,
-  PrimaryButton,
-  Screen,
-  SecondaryButton,
-  Title,
-  WarnBanner,
-} from '@/components/ui';
+import { ErrorText, Field, GhostButton, PrimaryButton, Screen, SecondaryButton, Title, WarnBanner } from '@/components/ui';
 import { pickFromCamera } from '@/services/capture';
 import { AppError } from '@/services/logbook';
 import { useApp } from '@/session/AppProvider';
@@ -147,7 +139,9 @@ export default function ConfirmExpenseScreen() {
   }
 
   return (
-    <Screen businessName={snapshot?.business?.name}>
+    <Screen
+      businessName={snapshot?.business?.name}
+      footer={<PrimaryButton label={busy ? 'Saving…' : COPY.save} onPress={() => void save()} disabled={busy} />}>
       <Title>Confirm expense</Title>
       {photoUri ? (
         <Image
@@ -158,11 +152,23 @@ export default function ConfirmExpenseScreen() {
             borderRadius: radius,
             borderWidth: 1,
             borderColor: colors.line,
+            backgroundColor: colors.surface,
           }}
         />
       ) : (
-        <Text style={{ color: colors.muted, fontFamily: fonts.sans }}>No slip attached</Text>
+        <Text style={{ color: colors.muted, fontFamily: fonts.sans, fontSize: 16 }}>No slip attached</Text>
       )}
+      <Text
+        style={{
+          fontSize: 40,
+          lineHeight: 46,
+          fontWeight: '700',
+          color: colors.ink,
+          fontFamily: fonts.sans,
+          fontVariant: ['tabular-nums'],
+        }}>
+        {parseAmountToCents(amount) != null ? formatZarFromCents(parseAmountToCents(amount)!) : 'R0.00'}
+      </Text>
       <Field boxed label="Date" value={date} onChangeText={setDate} placeholder="YYYY-MM-DD" />
       <Field boxed label="Amount" value={amount} onChangeText={setAmount} placeholder="450,00" />
       <Field
@@ -196,7 +202,7 @@ export default function ConfirmExpenseScreen() {
           {COPY.slipDateDiff(extractedDate!)}
           <Text
             onPress={() => setUseSlipDate(true)}
-            style={{ color: colors.stamp, fontWeight: '600', fontFamily: fonts.sans }}>
+            style={{ color: colors.action, fontWeight: '600', fontFamily: fonts.sans }}>
             {' '}
             Yes
           </Text>
@@ -239,7 +245,7 @@ export default function ConfirmExpenseScreen() {
           <Pressable key={t.id} onPress={() => setLinkedTripId(t.id)}>
             <Text
               style={{
-                color: linkedTripId === t.id ? colors.stamp : colors.ink,
+                color: linkedTripId === t.id ? colors.action : colors.ink,
                 fontFamily: fonts.sans,
               }}>
               {t.date} · {t.fromPlace} to {t.toPlace}
@@ -249,8 +255,7 @@ export default function ConfirmExpenseScreen() {
       </AdditionalInformation>
 
       <ErrorText>{error}</ErrorText>
-      <PrimaryButton label={busy ? 'Saving…' : COPY.save} onPress={() => void save()} disabled={busy} />
-      <SecondaryButton
+      <GhostButton
         label={COPY.retake}
         onPress={() => {
           setPoorPhoto(false);

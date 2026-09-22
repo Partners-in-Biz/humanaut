@@ -110,11 +110,11 @@ export default function ConfirmTripScreen() {
         <Pressable onPress={() => setKmMethod('odometer')}>
           <Text
             style={{
-              color: kmMethod === 'odometer' ? colors.stamp : colors.ink,
+              color: kmMethod === 'odometer' ? colors.action : colors.ink,
               fontFamily: fonts.sans,
               fontSize: 16,
               borderBottomWidth: kmMethod === 'odometer' ? 2 : 0,
-              borderBottomColor: colors.margin,
+              borderBottomColor: colors.action,
               paddingBottom: 2,
             }}>
             Opening + closing
@@ -123,11 +123,11 @@ export default function ConfirmTripScreen() {
         <Pressable onPress={() => setKmMethod('typed')}>
           <Text
             style={{
-              color: kmMethod === 'typed' ? colors.stamp : colors.ink,
+              color: kmMethod === 'typed' ? colors.action : colors.ink,
               fontFamily: fonts.sans,
               fontSize: 16,
               borderBottomWidth: kmMethod === 'typed' ? 2 : 0,
-              borderBottomColor: colors.margin,
+              borderBottomColor: colors.action,
               paddingBottom: 2,
             }}>
             Typed trip km
@@ -168,7 +168,7 @@ export default function ConfirmTripScreen() {
           <Pressable key={e.id} onPress={() => setLinkedExpenseId(e.id)}>
             <Text
               style={{
-                color: linkedExpenseId === e.id ? colors.stamp : colors.ink,
+                color: linkedExpenseId === e.id ? colors.action : colors.ink,
                 fontFamily: fonts.sans,
               }}>
               {e.date} · {e.vendor ?? e.category}

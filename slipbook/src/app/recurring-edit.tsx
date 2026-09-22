@@ -33,11 +33,11 @@ export default function RecurringEditScreen() {
         <Pressable onPress={() => setCadence('monthly')}>
           <Text
             style={{
-              color: cadence === 'monthly' ? colors.stamp : colors.ink,
+              color: cadence === 'monthly' ? colors.action : colors.ink,
               fontFamily: fonts.sans,
               fontSize: 16,
               borderBottomWidth: cadence === 'monthly' ? 2 : 0,
-              borderBottomColor: colors.margin,
+              borderBottomColor: colors.action,
               paddingBottom: 2,
             }}>
             Monthly
@@ -46,11 +46,11 @@ export default function RecurringEditScreen() {
         <Pressable onPress={() => setCadence('yearly')}>
           <Text
             style={{
-              color: cadence === 'yearly' ? colors.stamp : colors.ink,
+              color: cadence === 'yearly' ? colors.action : colors.ink,
               fontFamily: fonts.sans,
               fontSize: 16,
               borderBottomWidth: cadence === 'yearly' ? 2 : 0,
-              borderBottomColor: colors.margin,
+              borderBottomColor: colors.action,
               paddingBottom: 2,
             }}>
             Yearly

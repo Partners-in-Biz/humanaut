@@ -1,29 +1,29 @@
+/** Locked tokens from SLIPBOOK_DESIGN.md. Light only. One action blue. */
+
+const system =
+  'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+
 export const colors = {
-  blotter: '#1F2A24',
-  paper: '#F6F1E4',
-  paperHi: '#FBF8F0',
-  ink: '#152238',
-  muted: '#4A453C',
-  line: '#D4CCBA',
-  margin: '#9C1C14',
-  stamp: '#123D32',
-  stampPressed: '#0C2B24',
-  danger: '#9C1C14',
-  warnInk: '#6B2A12',
-  white: '#FBF8F0',
-  // Back-compat aliases used by remaining screens until they move to stamp/line
-  forest: '#123D32',
-  forestPressed: '#0C2B24',
-  chip: '#E8E0D0',
-  surface: '#FBF8F0',
-  warn: '#6B2A12',
-  warnBg: '#F6F1E4',
+  page: '#F7F9FC',
+  surface: '#FFFFFF',
+  ink: '#0B1F33',
+  navy: '#163A5F',
+  muted: '#5C6B7A',
+  line: '#D7DEE6',
+  action: '#1B6FBF',
+  actionPress: '#155A9C',
+  tint: '#E8F2FB',
+  tintStrong: '#D2E6F6',
+  danger: '#B42318',
+  warning: '#B54708',
+  ok: '#0F6B4C',
+  white: '#FFFFFF',
 } as const;
 
 export const fonts = {
-  sans: 'IBM Plex Sans',
-  serif: 'IBM Plex Serif',
-  mono: 'IBM Plex Mono',
+  sans: system,
+  serif: system,
+  mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
 } as const;
 
 export const space = {
@@ -34,4 +34,4 @@ export const space = {
   xl: 32,
 } as const;
 
-export const radius = 2;
+export const radius = 14;
