@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontSize: 9,
-    letterSpacing: 2,
+    letterSpacing: 0.8,
     textTransform: "uppercase",
     color: muted,
     marginBottom: 8,
@@ -170,7 +170,7 @@ export function ReportPdf({ model }: { model: PdfModel }) {
     <Document title={`${model.clientName} agent review`}>
       <Page size="A4" style={styles.page}>
         <View style={{ backgroundColor: "#050b16", padding: 16, marginBottom: 16 }}>
-          <Text style={{ color: "#5ec8ff", fontSize: 9, letterSpacing: 1.4 }}>HUMANAUT AGENT AUDITOR</Text>
+          <Text style={{ color: "#5ec8ff", fontSize: 10 }}>HUMANAUT AGENT AUDITOR</Text>
           <Text style={{ color: "#f4f8ff", fontSize: 20, fontFamily: "Times-Bold", marginTop: 8 }}>
             How customers experience {model.agentName}
           </Text>
