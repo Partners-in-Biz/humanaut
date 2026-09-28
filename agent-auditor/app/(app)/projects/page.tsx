@@ -32,7 +32,7 @@ export default async function ProjectsPage() {
           <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Workspace</p>
           <h1 className="mt-2 font-heading text-3xl tracking-tight">Projects</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Mystery-shop a customer-facing agent. History is append-only.
+            Mystery-shop a customer-facing agent. Each run is kept.
           </p>
         </div>
         <NewProjectButton />
@@ -62,6 +62,11 @@ export default async function ProjectsPage() {
                     <Link href={`/projects/${p.id}`} className="font-medium underline-offset-4 hover:underline">
                       {p.clientName}
                     </Link>
+                    {p.demo ? (
+                      <Badge variant="outline" className="ml-2">
+                        Demo
+                      </Badge>
+                    ) : null}
                   </TableCell>
                   <TableCell>{p.name}</TableCell>
                   <TableCell>
@@ -76,7 +81,7 @@ export default async function ProjectsPage() {
                         <MiniSplit passed={last.passed} failed={last.failed} />
                       </div>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">Not yet</span>
                     )}
                   </TableCell>
                   <TableCell className="text-muted-foreground">

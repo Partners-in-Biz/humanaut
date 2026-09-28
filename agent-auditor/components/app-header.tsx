@@ -8,7 +8,9 @@ export function AppHeader({ email }: { email?: string }) {
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-6">
         <BrandMark />
         <div className="flex items-center gap-4 text-sm text-muted-foreground">
-          <span className="hidden sm:inline">{email}</span>
+          <span className="hidden sm:inline" title={email}>
+            Operator
+          </span>
           <form action={logoutAction}>
             <Button type="submit" variant="ghost" size="sm">
               Sign out

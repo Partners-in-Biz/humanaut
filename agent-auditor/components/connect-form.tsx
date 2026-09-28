@@ -19,11 +19,15 @@ export function ConnectForm({
   target,
   mockUrl,
   caseIds,
+  urlMode,
+  urlNote,
 }: {
   projectId: string;
   target: Target | null;
   mockUrl: string;
   caseIds: string[];
+  urlMode: "playwright" | "worker" | "disabled";
+  urlNote: string | null;
 }) {
   const defaultKind = target?.kind === "PLAYWRIGHT_URL" ? "url" : target?.kind === "MANUAL" ? "manual" : "http";
   const [ping, setPing] = useState<string>("");
@@ -37,19 +41,31 @@ export function ConnectForm({
   return (
     <Tabs defaultValue={defaultKind}>
       <TabsList variant="line">
-        <TabsTrigger value="url">Public chat URL</TabsTrigger>
+        <TabsTrigger value="url">Public chat URL{urlMode === "disabled" ? " (off)" : ""}</TabsTrigger>
         <TabsTrigger value="http">HTTP / API</TabsTrigger>
         <TabsTrigger value="manual">Manual paste</TabsTrigger>
       </TabsList>
 
       <TabsContent value="url" className="pt-6">
+        {urlMode === "disabled" ? (
+          <div className="grid gap-3 rounded-lg border border-border bg-card p-4 text-sm leading-relaxed">
+            <p className="font-medium">URL runs are off on this host</p>
+            <p className="text-muted-foreground">{urlNote}</p>
+            <p className="text-muted-foreground">
+              HTTP and manual paste are the working paths here. Switch to one of those tabs to connect a target.
+            </p>
+            {target?.url ? (
+              <p className="text-muted-foreground">Saved page URL: {target.url}</p>
+            ) : null}
+          </div>
+        ) : (
         <form action={saveTargetAction.bind(null, projectId)} className="grid gap-4">
           <input type="hidden" name="kind" value="PLAYWRIGHT_URL" />
           <Field label="Page URL" name="url" defaultValue={target?.url ?? ""} placeholder="https://example.com/support" />
           <div className="rounded-lg border border-border bg-card p-4">
             <p className="mb-3 text-sm font-medium">Selector lab</p>
             <p className="mb-4 text-sm text-muted-foreground">
-              Optional CSS selectors. Leave blank to use the built-in fallbacks. If Playwright cannot find the widget, the run is stubbed — selectors are still stored.
+              Optional CSS selectors. Leave blank to use the built-in fallbacks. {urlNote}
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Widget" name="widgetSelector" defaultValue={target?.widgetSelector ?? ""} />
@@ -74,6 +90,7 @@ export function ConnectForm({
             </Button>
           </div>
         </form>
+        )}
       </TabsContent>
 
       <TabsContent value="http" className="pt-6">
@@ -137,7 +154,7 @@ export function ConnectForm({
               className="font-mono text-xs"
             />
             <p className="text-xs text-muted-foreground">
-              JSON map of caseId → assistant reply, or a single blob graded against every case.
+              JSON map of case id to assistant reply, or one reply graded against every case.
             </p>
           </div>
           <SubmitButton>Save manual target</SubmitButton>

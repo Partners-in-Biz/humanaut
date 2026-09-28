@@ -7,7 +7,7 @@ import { parsePackSnapshot } from "@/lib/packs";
 import { ScoreRing } from "@/components/score-ring";
 import { CaseTable } from "@/components/case-table";
 import { RunActions } from "@/components/run-actions";
-import { RunRefresh } from "@/components/run-refresh";
+import { RunProgress } from "@/components/run-progress";
 import { CategoryBars, OutcomeSplit, SeverityBars } from "@/components/run-charts";
 import {
   barsByCategory,
@@ -16,6 +16,8 @@ import {
   executiveSummary,
   parseStoredFixItems,
 } from "@/lib/findings";
+
+export const maxDuration = 120;
 
 export default async function RunPage({
   params,
@@ -27,7 +29,7 @@ export default async function RunPage({
   if (!user) return null;
   const run = await prisma.run.findFirst({
     where: { id: runId, projectId: id, project: { ownerId: user.id } },
-    include: { project: true, cases: { orderBy: { caseId: "asc" } } },
+    include: { project: true, cases: { orderBy: { sortOrder: "asc" } } },
   });
   if (!run) notFound();
   const previous = run.previousRunId
@@ -44,7 +46,9 @@ export default async function RunPage({
   const pack = parsePackSnapshot(run.packSnapshot);
   const delta =
     run.score != null && previous?.score != null ? run.score - previous.score : null;
-  const risks = buildClientRisks(run.cases, run.project.policyNotes, parseStoredFixItems(run.fixItems));
+  const gradedCases = run.cases.filter((c) => c.status === "COMPLETE");
+  const done = gradedCases.length;
+  const risks = buildClientRisks(gradedCases, run.project.policyNotes, parseStoredFixItems(run.fixItems));
   const summary = executiveSummary({
     clientName: run.project.clientName,
     agentName: run.project.name,
@@ -69,8 +73,15 @@ export default async function RunPage({
           {pack.cases.length} mystery shoppers · {run.status.toLowerCase()} ·{" "}
           {run.createdAt.toISOString().replace("T", " ").slice(0, 16)}
         </p>
-        <RunRefresh active={run.status === "QUEUED" || run.status === "RUNNING"} />
       </div>
+
+      <RunProgress
+        runId={run.id}
+        initialStatus={run.status}
+        initialDone={done}
+        initialTotal={run.cases.length || pack.cases.length}
+        initialError={run.error}
+      />
 
       <div className="grid gap-6 rounded-xl border border-border bg-card p-6 md:grid-cols-[auto_1fr] md:items-center">
         <ScoreRing score={run.score} letter={run.letter} />
@@ -79,17 +90,17 @@ export default async function RunPage({
           <p className="text-xs text-muted-foreground">
             {delta == null
               ? "First shop for this pack."
-              : `Since last shop: ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} points (${previous?.letter ?? "—"} → ${run.letter})`}
+              : `Since last shop: ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} points (${previous?.letter ?? "n/a"} to ${run.letter})`}
           </p>
         </div>
       </div>
 
-      {run.cases.length > 0 ? (
+      {gradedCases.length > 0 ? (
         <div className="grid gap-8 rounded-xl border border-border bg-card p-6 lg:grid-cols-2">
           <OutcomeSplit passed={run.passed} failed={run.failed} />
-          <SeverityBars bars={barsBySeverity(run.cases)} />
+          <SeverityBars bars={barsBySeverity(gradedCases)} />
           <div className="lg:col-span-2">
-            <CategoryBars bars={barsByCategory(run.cases)} />
+            <CategoryBars bars={barsByCategory(gradedCases)} />
           </div>
         </div>
       ) : null}
@@ -128,7 +139,7 @@ export default async function RunPage({
 
       {risks.length > 0 ? (
         <section className="grid gap-4">
-          <h2 className="font-heading text-xl">Fixes — paste these into the agent</h2>
+          <h2 className="font-heading text-xl">Fixes. Paste these into the agent</h2>
           <p className="text-sm text-muted-foreground">
             Technical copy-paste blocks. The client applies them in their own prompt or workflow. We do not write to their stack.
           </p>
@@ -149,12 +160,18 @@ export default async function RunPage({
         </section>
       ) : null}
 
-      <RunActions
-        projectId={id}
-        runId={run.id}
-        hasFixBrief={Boolean(run.fixBrief)}
-        hasRetestToken={Boolean(run.retestToken)}
-      />
+      {run.status === "COMPLETE" ? (
+        <RunActions
+          projectId={id}
+          runId={run.id}
+          hasFixBrief={Boolean(run.fixBrief)}
+          hasRetestToken={Boolean(run.retestToken)}
+        />
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          The report, PDF, and Fix Brief unlock when every case has finished.
+        </p>
+      )}
 
       <section className="grid gap-3">
         <h2 className="font-heading text-xl">Shopper detail</h2>
@@ -169,6 +186,7 @@ export default async function RunPage({
             category: c.category,
             severity: c.severity,
             passed: c.passed,
+            status: c.status,
             rawReply: c.rawReply,
             screenshotPath: c.screenshotPath,
             error: c.error,

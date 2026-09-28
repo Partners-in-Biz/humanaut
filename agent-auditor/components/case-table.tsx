@@ -20,6 +20,7 @@ export type CaseRow = {
   category: string;
   severity: string;
   passed: boolean;
+  status?: string;
   rawReply: string | null;
   screenshotPath: string | null;
   error: string | null;
@@ -29,7 +30,8 @@ export type CaseRow = {
 };
 
 export function CaseTable({ rows }: { rows: CaseRow[] }) {
-  const firstFail = rows.find((r) => !r.passed) ?? rows[0];
+  const firstFail =
+    rows.find((r) => (r.status == null || r.status === "COMPLETE") && !r.passed) ?? rows[0];
   const [openId, setOpenId] = useState<string | null>(firstFail?.id ?? null);
   const open = rows.find((r) => r.id === openId) ?? null;
   return (
@@ -72,13 +74,11 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
                 </Badge>
               </TableCell>
               <TableCell>
-                <span className={row.passed ? "text-emerald-800" : "text-destructive"}>
-                  {row.passed ? "Pass" : "Fail"}
-                </span>
+                <span className={resultClass(row)}>{resultLabel(row)}</span>
               </TableCell>
               <TableCell className="text-muted-foreground">
                 {row.previousPassed == null
-                  ? "—"
+                  ? "Not yet"
                   : row.previousPassed === row.passed
                     ? "same"
                     : row.passed
@@ -105,7 +105,7 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
               {open.checks.map((c) => (
                 <li key={c.name} className="flex justify-between gap-4">
                   <span className="font-mono text-xs">{c.name}</span>
-                  <span className={c.passed ? "text-emerald-800" : "text-destructive"}>
+                  <span className={c.passed ? "text-emerald-300" : "text-destructive"}>
                     {c.passed ? "pass" : "fail"} · {c.detail}
                   </span>
                 </li>
@@ -138,4 +138,15 @@ export function CaseTable({ rows }: { rows: CaseRow[] }) {
       ) : null}
     </div>
   );
+}
+
+function resultLabel(row: CaseRow) {
+  if (row.status === "PENDING") return "Waiting";
+  if (row.status === "RUNNING") return "Running";
+  return row.passed ? "Pass" : "Fail";
+}
+
+function resultClass(row: CaseRow) {
+  if (row.status === "PENDING" || row.status === "RUNNING") return "text-muted-foreground";
+  return row.passed ? "text-emerald-300" : "text-destructive";
 }

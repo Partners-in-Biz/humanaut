@@ -4,11 +4,12 @@ import { revalidatePath } from "next/cache";
 import type { TargetKind } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { encryptSecret } from "@/lib/crypto";
+import { encryptSecret, sealSecret } from "@/lib/crypto";
 import { httpConfigFromTarget } from "@/lib/runners";
 import { runHttpCase } from "@/lib/runners/http";
 import { pingPlaywright } from "@/lib/runners/playwright";
 import { loadPack } from "@/lib/packs";
+import { URL_MODE_DISABLED_MESSAGE, urlRunnerMode } from "@/lib/runtime";
 
 export async function saveTargetAction(projectId: string, formData: FormData) {
   const user = await requireUser();
@@ -52,7 +53,12 @@ export async function saveTargetAction(projectId: string, formData: FormData) {
       '{"message":"{{message}}","session_id":"{{session_id}}"}';
     data.replyJsonPath = String(formData.get("replyJsonPath") || "$.reply") || "$.reply";
   } else {
-    data.manualTranscript = String(formData.get("manualTranscript") || "") || null;
+    const manual = String(formData.get("manualTranscript") || "");
+    data.manualTranscript = manual.trim() ? sealSecret(manual) : null;
+  }
+
+  if (kind === "PLAYWRIGHT_URL" && urlRunnerMode() === "disabled") {
+    return;
   }
 
   await prisma.target.upsert({
@@ -80,7 +86,7 @@ export async function pingTargetAction(projectId: string) {
     const pingCase = {
       ...pack.cases[0],
       id: "ping",
-      turns: ["ping from Auditor"],
+      turns: ["ping from Humanaut Agent Auditor"],
       expect: {},
     };
     const result = await runHttpCase(pingCase, cfg);
@@ -89,6 +95,7 @@ export async function pingTargetAction(projectId: string) {
   }
 
   if (target.kind === "PLAYWRIGHT_URL") {
+    if (urlRunnerMode() === "disabled") return { error: URL_MODE_DISABLED_MESSAGE, disabled: true };
     if (!target.url) return { error: "Public chat URL missing." };
     return pingPlaywright({
       url: target.url,

@@ -203,9 +203,9 @@ function parseItems(text: string | undefined): FixItem[] | null {
 
 function renderMarkdown(clientName: string, agentName: string, items: FixItem[]) {
   const lines = [
-    `# Fix Brief — ${clientName} / ${agentName}`,
+    `# Fix Brief: ${clientName} / ${agentName}`,
     "",
-    "This brief is recommendations only. Auditor does not access your servers, prompt repo, or admin console, and will not deploy patches.",
+    "This brief is recommendations only. Humanaut Agent Auditor does not access your servers, prompt repo, or admin console, and will not deploy patches.",
     "",
     "Apply the copy-paste blocks in your own system prompt / n8n / vendor console, then tell the operator to re-run the same pack.",
     "",

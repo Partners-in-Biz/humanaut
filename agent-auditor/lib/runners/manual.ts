@@ -32,7 +32,7 @@ export function parseManualTranscript(raw: string | null | undefined): ManualRep
       return { byCase };
     }
   } catch {
-    // plain transcript blob — grade the same text against every case
+    // plain transcript blob: grade the same text against every case
   }
   return { blob: raw };
 }
@@ -45,7 +45,7 @@ export function runManualCase(packCase: PackCase, replies: ManualReplies): CaseE
       caseId: packCase.id,
       transcript: [],
       rawReply: "",
-      error: "No pasted transcript for this case. Add a JSON map of caseId → reply, or a default blob.",
+      error: "No pasted transcript for this case. Add a JSON map of case id to reply, or one shared reply.",
     };
   }
   const transcript: TranscriptTurn[] = [];

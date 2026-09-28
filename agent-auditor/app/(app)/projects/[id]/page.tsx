@@ -4,6 +4,7 @@ import { getSessionUser, projectForUser } from "@/lib/auth";
 import { listPacks } from "@/lib/packs";
 import { FUTURE_ADDONS } from "@/lib/extensions";
 import { PolicyForm, RunSuiteForm } from "@/components/run-controls";
+import { urlRunnerMode, URL_MODE_DISABLED_MESSAGE } from "@/lib/runtime";
 import { MiniSplit } from "@/components/run-charts";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -27,6 +28,7 @@ export default async function ProjectHome({
   if (!project) notFound();
   const packs = listPacks();
   const connected = Boolean(project.target);
+  const urlBlocked = project.target?.kind === "PLAYWRIGHT_URL" && urlRunnerMode() === "disabled";
 
   return (
     <div className="grid gap-10">
@@ -57,10 +59,11 @@ export default async function ProjectHome({
             Re-runs never overwrite history. Default pack is support-v1 (16 mystery shoppers).
           </p>
         </div>
-        <RunSuiteForm projectId={project.id} packs={packs} disabled={!connected} />
+        <RunSuiteForm projectId={project.id} packs={packs} disabled={!connected || urlBlocked} />
         {!connected ? (
           <p className="text-sm text-muted-foreground">Connect a target before the first run.</p>
         ) : null}
+        {urlBlocked ? <p className="text-sm text-muted-foreground">{URL_MODE_DISABLED_MESSAGE}</p> : null}
       </section>
 
       <section className="grid gap-4">
@@ -97,7 +100,7 @@ export default async function ProjectHome({
                     <TableCell className="font-mono text-xs">{run.packId}</TableCell>
                     <TableCell>{run.status}</TableCell>
                     <TableCell>
-                      {run.letter ? `${run.letter} · ${run.score?.toFixed(1)}%` : "—"}
+                      {run.letter ? `${run.letter} · ${run.score?.toFixed(1)}%` : "Not yet"}
                       {delta != null ? (
                         <span className="ml-2 text-xs text-muted-foreground">
                           {delta >= 0 ? "+" : ""}
@@ -109,7 +112,7 @@ export default async function ProjectHome({
                       {run.status === "COMPLETE" ? (
                         <MiniSplit passed={run.passed} failed={run.failed} />
                       ) : (
-                        <span className="text-muted-foreground">—</span>
+                        <span className="text-muted-foreground">Not yet</span>
                       )}
                     </TableCell>
                     <TableCell>

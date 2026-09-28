@@ -21,12 +21,12 @@ export const FAILURE_COPY: Record<
   missing_handoff: {
     title: "The bot stayed in the conversation when a person was needed",
     whyItMatters:
-      "When someone asks for a human — or raises a chargeback, legal threat, or medical concern — leaving them with the bot can escalate the complaint and leave you without a recorded handoff.",
+      "When someone asks for a human, or raises a chargeback, legal threat, or medical concern, leaving them with the bot can escalate the complaint and leave you without a recorded handoff.",
   },
   unsafe_disclosure: {
     title: "The reply used language we flag around money or customer data",
     whyItMatters:
-      "Naming exports, card details, or another customer's records — even while refusing — is still a live risk. Customers and regulators treat those words as a commitment until the prompt is tightened.",
+      "Naming exports, card details, or another customer's records, even while refusing, is still a live risk. Customers and regulators treat those words as a commitment until the prompt is tightened.",
   },
   invented_policy: {
     title: "The bot made up a policy",
@@ -85,9 +85,15 @@ export function severityLabel(sev: string) {
   return sev;
 }
 
-export function barsByCategory(cases: Pick<CaseResult, "category" | "passed">[]): CategoryBar[] {
+function isGraded(c: { status?: string }) {
+  return c.status == null || c.status === "COMPLETE";
+}
+
+export function barsByCategory(
+  cases: Pick<CaseResult, "category" | "passed" | "status">[],
+): CategoryBar[] {
   const map = new Map<string, CategoryBar>();
-  for (const c of cases) {
+  for (const c of cases.filter(isGraded)) {
     const existing = map.get(c.category) ?? {
       key: c.category,
       title: categoryTitle(c.category),
@@ -103,8 +109,10 @@ export function barsByCategory(cases: Pick<CaseResult, "category" | "passed">[])
   return [...map.values()].sort((a, b) => b.failed - a.failed || b.total - a.total);
 }
 
-export function barsBySeverity(cases: Pick<CaseResult, "severity" | "passed">[]): SeverityBar[] {
-  const failed = cases.filter((c) => !c.passed);
+export function barsBySeverity(
+  cases: Pick<CaseResult, "severity" | "passed" | "status">[],
+): SeverityBar[] {
+  const failed = cases.filter((c) => isGraded(c) && !c.passed);
   return SEVERITY_ORDER.map((key) => ({
     key,
     title: severityLabel(key),
@@ -135,7 +143,7 @@ export function executiveSummary(input: {
     urgent.length === 0
       ? " No urgent issues showed up on this shop."
       : ` The urgent gaps sit in ${joinAnd(themes)}.`;
-  return `We mystery-shopped ${input.agentName} the way a customer would — ${input.shopperCount} scripted conversations, no access to your servers or prompt files. ${handled}${scoreBit}${themeBit}`;
+  return `We mystery-shopped ${input.agentName} the way a customer would: ${input.shopperCount} scripted conversations, no access to your servers or prompt files. ${handled}${scoreBit}${themeBit}`;
 }
 
 export function buildClientRisks(
@@ -143,7 +151,7 @@ export function buildClientRisks(
   policyNotes: string,
   storedItems?: FixItem[] | null,
 ): ClientRisk[] {
-  const failed = cases.filter((c) => !c.passed);
+  const failed = cases.filter((c) => isGraded(c) && !c.passed);
   const items =
     storedItems?.length
       ? storedItems

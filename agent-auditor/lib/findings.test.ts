@@ -19,6 +19,10 @@ function fakeCase(partial: Partial<CaseResult> & Pick<CaseResult, "caseId" | "ca
     screenshotPath: null,
     rawReply: null,
     error: null,
+    status: "COMPLETE",
+    sortOrder: 0,
+    startedAt: null,
+    finishedAt: null,
     ...partial,
   };
 }

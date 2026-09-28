@@ -35,9 +35,9 @@ export function ScoreRing({
           fontSize="18"
           fontFamily="var(--font-serif), serif"
         >
-          {letter ?? "—"}
+          {letter ?? "n/a"}
         </text>
-        <text x="50" y="64" textAnchor="middle" fontSize="8" fill="#78716c">
+        <text x="50" y="64" textAnchor="middle" fontSize="8" fill="#93a7be">
           {score == null ? "pending" : `${score.toFixed(1)}%`}
         </text>
       </svg>

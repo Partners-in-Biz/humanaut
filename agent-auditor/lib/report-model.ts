@@ -19,7 +19,7 @@ type RunBundle = Run & {
 
 export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
   const failures = run.cases
-    .filter((c) => !c.passed)
+    .filter((c) => c.status === "COMPLETE" && !c.passed)
     .map((c) => ({
       caseId: c.caseId,
       persona: c.persona,

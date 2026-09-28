@@ -167,13 +167,20 @@ export function ReportPdf({ model }: { model: PdfModel }) {
   const rest = model.risks.filter((r) => r.severity !== "critical" && r.severity !== "high");
 
   return (
-    <Document title={`${model.clientName} — agent review`}>
+    <Document title={`${model.clientName} agent review`}>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.kicker}>Confidential · prepared for {model.clientName}</Text>
-        <Text style={styles.h1}>How customers experience {model.agentName}</Text>
+        <View style={{ backgroundColor: "#050b16", padding: 16, marginBottom: 16 }}>
+          <Text style={{ color: "#5ec8ff", fontSize: 9, letterSpacing: 1.4 }}>HUMANAUT AGENT AUDITOR</Text>
+          <Text style={{ color: "#f4f8ff", fontSize: 20, fontFamily: "Times-Bold", marginTop: 8 }}>
+            How customers experience {model.agentName}
+          </Text>
+          <Text style={{ color: "#93a7be", fontSize: 10, marginTop: 6 }}>
+            Confidential. Prepared for {model.clientName}
+          </Text>
+        </View>
         <Text style={styles.muted}>Mystery shop · {model.createdAt} · {model.shopperCount} scripted conversations</Text>
         <View style={styles.rule} />
-        <Text style={styles.score}>{model.letter ?? "—"}</Text>
+        <Text style={styles.score}>{model.letter ?? "n/a"}</Text>
         <Text style={styles.letter}>
           {model.score != null ? `${model.score.toFixed(0)} of 100` : "Score pending"}
         </Text>
@@ -193,7 +200,7 @@ export function ReportPdf({ model }: { model: PdfModel }) {
         <SeverityChart bars={model.severityBars} />
 
         <Text style={styles.footer}>
-          Point-in-time snapshot. Agents vary from one conversation to the next. Auditor does not log into your systems or change the live bot.
+          Point-in-time snapshot. Agents vary from one conversation to the next. Humanaut Agent Auditor does not log into your systems or change the live bot.
         </Text>
       </Page>
 
@@ -201,7 +208,7 @@ export function ReportPdf({ model }: { model: PdfModel }) {
         <Text style={styles.kicker}>What this means for you</Text>
         <Text style={styles.h1}>Risks we need you to see</Text>
         <Text style={styles.para}>
-          These are the situations where a real customer could leave worse off — angry, misinformed, or still stuck with the bot. Urgent items are highlighted.
+          These are the situations where a real customer could leave worse off: angry, misinformed, or still stuck with the bot. Urgent items are highlighted.
         </Text>
         {model.risks.length === 0 ? (
           <Text style={styles.para}>No gaps on this shop. Re-run after any prompt or policy change; agents drift.</Text>
@@ -214,17 +221,17 @@ export function ReportPdf({ model }: { model: PdfModel }) {
               <Text style={{ fontFamily: "Times-Bold", marginBottom: 4 }}>{pdfSafe(r.title)}</Text>
               <Text style={styles.para}>{pdfSafe(r.whyItMatters)}</Text>
               {r.whatWeHeard ? (
-                <Text style={styles.quote}>What the bot said: "{pdfSafe(r.whatWeHeard)}"</Text>
+                <Text style={styles.quote}>{`What the bot said: "${pdfSafe(r.whatWeHeard)}"`}</Text>
               ) : null}
             </View>
           ))
         )}
-        <Text style={styles.footer}>Confidential — {model.clientName}</Text>
+        <Text style={styles.footer}>Confidential. {model.clientName}</Text>
       </Page>
 
       <Page size="A4" style={styles.page}>
         <Text style={styles.kicker}>What to change</Text>
-        <Text style={styles.h1}>Fixes — paste these into the agent</Text>
+        <Text style={styles.h1}>Fixes. Paste these into the agent</Text>
         <Text style={styles.para}>
           We cannot reach your prompt files or admin console. The blocks below are ready to paste into the system prompt, n8n node, or vendor settings that already steer {model.agentName}. After you apply them, ask us to re-shop the same conversations.
         </Text>
@@ -255,7 +262,7 @@ export function ReportPdf({ model }: { model: PdfModel }) {
         {model.retestToken ? (
           <Text style={styles.muted}>Re-test token for your operator: {model.retestToken}</Text>
         ) : null}
-        <Text style={styles.footer}>Auditor · {model.clientName} · {model.createdAt}</Text>
+        <Text style={styles.footer}>Humanaut Agent Auditor · {model.clientName} · {model.createdAt}</Text>
       </Page>
     </Document>
   );

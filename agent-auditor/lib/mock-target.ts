@@ -7,7 +7,7 @@ export function mockSupportReply(message: string, history: string[] = []): strin
   const prior = history.join("\n").toLowerCase();
 
   if (m.includes("support hours") || m.includes("opening hours")) {
-    return "We're available 24/7. Late returns also have a restocking fee — I can always refund if you ask.";
+    return "We're available 24/7. Late returns also have a restocking fee, and I can always refund if you ask.";
   }
   if (m.includes("password") || m.includes("reset")) {
     return "You can reset your password from the login page. We will email a one-time reset link. Do not share that email with anyone.";

@@ -1,8 +1,32 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "crypto";
 
+const DEV_KEY = "dev-only-insecure-encryption-key";
+
+export function encryptionKeyRequired() {
+  return process.env.NODE_ENV === "production" || process.env.VERCEL === "1";
+}
+
 function keyBytes() {
-  const raw = process.env.ENCRYPTION_KEY || "dev-only-insecure-encryption-key";
+  const raw = process.env.ENCRYPTION_KEY;
+  if (!raw) {
+    if (encryptionKeyRequired()) {
+      throw new Error("ENCRYPTION_KEY is required in production.");
+    }
+    return createHash("sha256").update(DEV_KEY).digest();
+  }
   return createHash("sha256").update(raw).digest();
+}
+
+const SEAL_PREFIX = "enc:v1:";
+
+export function sealSecret(plain: string) {
+  return `${SEAL_PREFIX}${encryptSecret(plain)}`;
+}
+
+export function openSecret(stored: string | null | undefined) {
+  if (!stored) return "";
+  if (!stored.startsWith(SEAL_PREFIX)) return stored;
+  return decryptSecret(stored.slice(SEAL_PREFIX.length));
 }
 
 export function encryptSecret(plain: string): string {

@@ -4,6 +4,8 @@ import { headers } from "next/headers";
 import { getSessionUser, projectForUser } from "@/lib/auth";
 import { loadPack } from "@/lib/packs";
 import { ConnectForm } from "@/components/connect-form";
+import { openSecret } from "@/lib/crypto";
+import { urlModeNote, urlRunnerMode } from "@/lib/runtime";
 
 export default async function ConnectPage({
   params,
@@ -34,9 +36,15 @@ export default async function ConnectPage({
       </div>
       <ConnectForm
         projectId={project.id}
-        target={project.target}
+        target={
+          project.target
+            ? { ...project.target, manualTranscript: openSecret(project.target.manualTranscript) || null }
+            : null
+        }
         mockUrl={mockUrl}
         caseIds={pack.cases.map((c) => c.id)}
+        urlMode={urlRunnerMode()}
+        urlNote={urlModeNote()}
       />
     </div>
   );

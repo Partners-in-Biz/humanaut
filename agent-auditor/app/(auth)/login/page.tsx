@@ -6,9 +6,10 @@ export default function LoginPage() {
     <div className="flex flex-1 items-center justify-center px-6 py-16">
       <div className="w-full max-w-md">
         <BrandMark href="/login" />
-        <h1 className="mt-10 font-heading text-3xl tracking-tight">Operator sign-in</h1>
+        <p className="mt-10 font-mono text-[11px] tracking-[0.16em] text-primary uppercase">Humanaut</p>
+        <h1 className="mt-3 font-heading text-3xl tracking-tight">Operator sign-in</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Single-operator access for v1. Uses <code>OPERATOR_PASSWORD</code>. We never ask for the client&apos;s LLM keys.
+          One shared password for this workspace. Client transcripts and target credentials stay behind it. We never ask for the client&apos;s LLM keys.
         </p>
         <div className="mt-8 rounded-xl border border-border bg-card p-6">
           <LoginForm />

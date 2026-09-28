@@ -1,0 +1,56 @@
+name: Agent Auditor
+
+on:
+  pull_request:
+    paths:
+      - "agent-auditor/**"
+      - ".github/workflows/agent-auditor.yml"
+  push:
+    paths:
+      - "agent-auditor/**"
+      - ".github/workflows/agent-auditor.yml"
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent-auditor
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: auditor
+          POSTGRES_PASSWORD: auditor
+          POSTGRES_DB: auditor
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U auditor -d auditor"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://auditor:auditor@127.0.0.1:5432/auditor
+      DIRECT_URL: postgresql://auditor:auditor@127.0.0.1:5432/auditor
+      OPERATOR_PASSWORD: ci-operator-password
+      ENCRYPTION_KEY: ci-encryption-key-not-for-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: agent-auditor/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Migrate
+        run: npx prisma migrate deploy
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build

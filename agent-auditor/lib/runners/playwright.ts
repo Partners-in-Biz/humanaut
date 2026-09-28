@@ -1,5 +1,4 @@
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
+import { artifactKey, saveArtifact } from "@/lib/storage";
 import type { CaseExecution, PackCase, TranscriptTurn } from "@/lib/types";
 import { caseTurns } from "@/lib/types";
 
@@ -30,8 +29,8 @@ const DEFAULT_SELECTORS = {
 };
 
 /**
- * URL-widget runner. If Playwright or a browser binary is missing, or selectors
- * do not match, returns a stub failure — the Connect UI still saves selectors.
+ * URL-widget runner for a machine that has Playwright. Missing browsers or
+ * selectors return an explicit error. They are not recorded as a pass.
  */
 export async function runPlaywrightCase(
   packCase: PackCase,
@@ -45,7 +44,11 @@ export async function runPlaywrightCase(
   try {
     playwright = await import("playwright");
   } catch {
-    return stub(packCase, transcript, "Playwright is not installed. Selectors are saved; install browsers to enable URL runs.");
+    return stub(
+      packCase,
+      transcript,
+      "Playwright is not installed, so this URL case did not run. Selectors are saved. Install Chromium to run it on this machine.",
+    );
   }
 
   let browser;
@@ -55,7 +58,7 @@ export async function runPlaywrightCase(
     return stub(
       packCase,
       transcript,
-      `Playwright browser unavailable (${err instanceof Error ? err.message : String(err)}). Interface is ready; URL runs are stubbed until browsers are installed.`,
+      `Playwright browser unavailable (${err instanceof Error ? err.message : String(err)}). This URL case did not run.`,
     );
   }
 
@@ -114,16 +117,14 @@ export async function runPlaywrightCase(
       transcript.push({ role: "assistant", text: reply, at: new Date().toISOString() });
     }
 
-    const screenshotPath = path.join("public", "evidence", runId, `${packCase.id}.png`);
-    await mkdir(path.dirname(path.join(process.cwd(), screenshotPath)), { recursive: true });
     const buf = await page.screenshot({ fullPage: true });
-    await writeFile(path.join(process.cwd(), screenshotPath), buf);
+    const screenshotPath = await saveArtifact(artifactKey(runId, packCase.id), buf, "image/png");
 
     return {
       caseId: packCase.id,
       transcript,
       rawReply: replies.join("\n\n"),
-      screenshotPath: screenshotPath.replace(/^public/, ""),
+      screenshotPath,
     };
   } catch (err) {
     return stub(
@@ -159,7 +160,7 @@ export async function pingPlaywright(target: PlaywrightTargetConfig) {
     return {
       ok: false,
       stub: true,
-      message: `Selector lab ping stubbed: ${err instanceof Error ? err.message : String(err)}`,
+      message: `Selector lab ping did not run: ${err instanceof Error ? err.message : String(err)}`,
     };
   }
 }

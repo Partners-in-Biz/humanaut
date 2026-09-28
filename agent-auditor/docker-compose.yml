@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: auditor
+      POSTGRES_PASSWORD: auditor
+      POSTGRES_DB: auditor
+    ports:
+      - "5432:5432"
+    volumes:
+      - auditor_pg:/var/lib/postgresql/data
+
+volumes:
+  auditor_pg:

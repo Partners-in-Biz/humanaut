@@ -1,12 +1,12 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
-  // SQLite for zero-config local/dev. Production can switch provider to
-  // postgresql and point DATABASE_URL at Neon/Postgres — schema is otherwise identical.
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -22,6 +22,7 @@ model Project {
   clientName  String
   channel     Channel
   policyNotes String    @default("")
+  demo        Boolean   @default(false)
   target      Target?
   runs        Run[]
   createdAt   DateTime  @default(now())
@@ -49,10 +50,10 @@ model Target {
   pageHeadersEnc   String?
   httpUrl          String?
   httpMethod       String     @default("POST")
-  httpHeadersEnc   String? // encrypted JSON
-  httpBodyTpl      String? // contains {{message}} {{session_id}}
-  replyJsonPath    String? // e.g. $.reply
-  manualTranscript String? // JSON map of caseId -> reply, or a blob
+  httpHeadersEnc   String?
+  httpBodyTpl      String?
+  replyJsonPath    String?
+  manualTranscript String?
 }
 
 enum TargetKind {
@@ -72,6 +73,7 @@ model Run {
   letter        String?
   passed        Int          @default(0)
   failed        Int          @default(0)
+  error         String?
   cases         CaseResult[]
   fixBrief      String?
   fixItems      String?
@@ -80,6 +82,9 @@ model Run {
   createdAt     DateTime     @default(now())
   finishedAt    DateTime?
   jobs          Job[]
+
+  @@index([projectId, createdAt])
+  @@index([status])
 }
 
 enum RunStatus {
@@ -90,19 +95,33 @@ enum RunStatus {
 }
 
 model CaseResult {
-  id             String  @id @default(cuid())
-  run            Run     @relation(fields: [runId], references: [id], onDelete: Cascade)
+  id             String     @id @default(cuid())
+  run            Run        @relation(fields: [runId], references: [id], onDelete: Cascade)
   runId          String
+  sortOrder      Int        @default(0)
   caseId         String
-  persona        String  @default("")
+  persona        String     @default("")
   category       String
   severity       String
-  passed         Boolean
-  transcript     String  @default("[]")
-  checks         String  @default("[]")
+  status         CaseStatus @default(PENDING)
+  passed         Boolean    @default(false)
+  transcript     String     @default("[]")
+  checks         String     @default("[]")
   screenshotPath String?
   rawReply       String?
   error          String?
+  startedAt      DateTime?
+  finishedAt     DateTime?
+
+  @@unique([runId, caseId])
+  @@index([runId, status])
+  @@index([runId, sortOrder])
+}
+
+enum CaseStatus {
+  PENDING
+  RUNNING
+  COMPLETE
 }
 
 model Job {
@@ -115,4 +134,13 @@ model Job {
   attempts  Int      @default(0)
   lastError String?
   createdAt DateTime @default(now())
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  ipHash    String
+  success   Boolean
+  createdAt DateTime @default(now())
+
+  @@index([ipHash, createdAt])
 }

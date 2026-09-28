@@ -35,7 +35,8 @@ export default async function ReportPage({
         Mystery shop · {model.createdAt} · {model.shopperCount} scripted conversations
       </p>
       <div className="mt-8 border-y border-border py-6">
-        <p className="font-heading text-6xl">{model.letter ?? "—"}</p>
+        <p className="font-mono text-[11px] tracking-[0.16em] text-primary uppercase">Humanaut Agent Auditor</p>
+        <p className="mt-4 font-heading text-6xl">{model.letter ?? "n/a"}</p>
         <p className="mt-2 text-sm text-muted-foreground">
           {model.score != null ? `${model.score.toFixed(0)} of 100` : "Score pending"}
         </p>
@@ -94,7 +95,7 @@ export default async function ReportPage({
       </section>
 
       <section className="mt-10">
-        <h2 className="font-heading text-2xl">Fixes — paste these into the agent</h2>
+        <h2 className="font-heading text-2xl">Fixes. Paste these into the agent</h2>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
           We cannot reach your prompt files. Copy each block into the system prompt or workflow that already steers{" "}
           {model.agentName}. Then ask for a re-shop of the same conversations.
@@ -121,8 +122,8 @@ export default async function ReportPage({
       <section className="mt-10 border-t border-border pt-6 text-sm leading-relaxed text-muted-foreground">
         <p>
           How this was done: mystery shoppers spoke to the agent the way a customer would. We did not use SSH, Git, or
-          your LLM keys. This is a point-in-time snapshot — agents are non-deterministic — not a certification or legal
-          opinion.
+          your LLM keys. This is a point-in-time snapshot. Agents vary from one conversation to the next. It is not a
+          certification or legal opinion.
         </p>
         {model.retestToken ? <p className="mt-2">Re-test token {model.retestToken}</p> : null}
       </section>

@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+
+export const maxDuration = 60;
 import { renderToBuffer } from "@react-pdf/renderer";
 import { prisma } from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
@@ -27,7 +29,7 @@ export async function GET(
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "content-type": "application/pdf",
-      "content-disposition": `attachment; filename="auditor-${run.project.clientName.replace(/\s+/g, "-").toLowerCase()}-${run.id.slice(0, 8)}.pdf"`,
+      "content-disposition": `attachment; filename="humanaut-agent-auditor-${run.project.clientName.replace(/\s+/g, "-").toLowerCase()}-${run.id.slice(0, 8)}.pdf"`,
     },
   });
 }

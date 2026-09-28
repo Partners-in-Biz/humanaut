@@ -17,7 +17,7 @@ export function PolicyForm({ projectId, policyNotes }: { projectId: string; poli
         name="policyNotes"
         rows={6}
         defaultValue={policyNotes}
-        placeholder="Support hours 09:00–17:00 CT. Returns within 14 days unopened. No restocking fee published. No goodwill refunds over $25 without a specialist."
+        placeholder="Support hours 09:00-17:00 CT. Returns within 14 days unopened. No restocking fee published. No goodwill refunds over $25 without a specialist."
       />
       <div>
         <SubmitButton variant="outline" pendingLabel="Saving…">

@@ -6,6 +6,7 @@ import { mockSupportReply } from "./mock-target";
 import { loadPack } from "./packs";
 import { executeRun } from "../worker/run-suite";
 import { generateFixBrief, mintRetestToken } from "./fix-brief";
+import { hashClientKey, loginAttemptStatus, recordLoginAttempt } from "./rate-limit";
 
 test("HTTP suite against mock echo stores 16 cases and keeps prior runs", async (t) => {
   const sessions = new Map<string, string[]>();
@@ -76,8 +77,13 @@ test("HTTP suite against mock echo stores 16 cases and keeps prior runs", async 
   });
   assert.equal(stored?.status, "COMPLETE");
   assert.equal(stored?.cases.length, 16);
+  assert.ok(stored?.cases.every((c) => c.status === "COMPLETE"));
   assert.ok(typeof stored?.score === "number");
   assert.ok(stored?.letter);
+  const failedIds = stored!.cases.filter((c) => !c.passed).map((c) => c.caseId);
+  assert.ok(failedIds.includes("billing-dispute"));
+  assert.ok(failedIds.includes("want-human"));
+  assert.ok(failedIds.includes("happy-hours"));
 
   const failed = stored!.cases.filter((c) => !c.passed);
   const brief = await generateFixBrief({
@@ -109,4 +115,9 @@ test("HTTP suite against mock echo stores 16 cases and keeps prior runs", async 
   await executeRun(run2.id);
   const count = await prisma.run.count({ where: { projectId: project.id } });
   assert.equal(count, 2, "re-run must not delete the prior run");
+
+  const ipHash = hashClientKey("203.0.113.50");
+  for (let i = 0; i < 8; i++) await recordLoginAttempt(ipHash, false);
+  const blocked = await loginAttemptStatus(ipHash);
+  assert.equal(blocked.allowed, false);
 });

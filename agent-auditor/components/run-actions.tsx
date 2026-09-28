@@ -37,7 +37,7 @@ export function RunActions({
       ) : null}
       {hasRetestToken ? (
         <form action={retest}>
-          <SubmitButton pendingLabel="Re-running…">Client applied patch — re-test</SubmitButton>
+          <SubmitButton pendingLabel="Re-running…">Re-test after the client applies the patch</SubmitButton>
         </form>
       ) : null}
     </div>

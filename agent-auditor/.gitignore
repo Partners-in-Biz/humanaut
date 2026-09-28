@@ -34,11 +34,12 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local sqlite + run evidence
+# local sqlite leftovers + run evidence
 *.db
 *.db-journal
 /public/evidence/**
 !/public/evidence/.gitkeep
+/.data/
 
 # vercel
 .vercel

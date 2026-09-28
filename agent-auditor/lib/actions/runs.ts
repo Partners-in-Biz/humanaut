@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { loadPack } from "@/lib/packs";
-import { executeRun } from "@/worker/run-suite";
+import { ensurePendingCases } from "@/lib/run-engine";
 import { generateFixBrief, mintRetestToken } from "@/lib/fix-brief";
 
 export async function startRunAction(projectId: string, formData: FormData) {
@@ -14,8 +14,7 @@ export async function startRunAction(projectId: string, formData: FormData) {
     where: { id: projectId, ownerId: user.id },
     include: { target: true },
   });
-  if (!project) return;
-  if (!project.target) return;
+  if (!project?.target) return;
 
   const packId = String(formData.get("packId") || "support-v1");
   const pack = loadPack(packId);
@@ -36,8 +35,7 @@ export async function startRunAction(projectId: string, formData: FormData) {
   await prisma.job.create({
     data: { kind: "RUN_SUITE", runId: run.id, payload: JSON.stringify({ packId: pack.id }) },
   });
-
-  await executeRun(run.id);
+  await ensurePendingCases(run.id);
 
   revalidatePath(`/projects/${projectId}`);
   redirect(`/projects/${projectId}/runs/${run.id}`);
@@ -52,7 +50,6 @@ export async function retestAction(projectId: string, runId: string) {
   if (!project?.target) return;
   const prior = await prisma.run.findFirst({ where: { id: runId, projectId } });
   if (!prior) return;
-  const pack = JSON.parse(prior.packSnapshot) as { id: string };
 
   const run = await prisma.run.create({
     data: {
@@ -68,10 +65,10 @@ export async function retestAction(projectId: string, runId: string) {
     data: {
       kind: "RUN_SUITE",
       runId: run.id,
-      payload: JSON.stringify({ packId: pack.id, retestOf: prior.id }),
+      payload: JSON.stringify({ packId: prior.packId, retestOf: prior.id }),
     },
   });
-  await executeRun(run.id);
+  await ensurePendingCases(run.id);
   revalidatePath(`/projects/${projectId}`);
   redirect(`/projects/${projectId}/runs/${run.id}`);
 }
@@ -82,8 +79,8 @@ export async function generateFixBriefAction(projectId: string, runId: string) {
     where: { id: runId, project: { id: projectId, ownerId: user.id } },
     include: { project: true, cases: true },
   });
-  if (!run) return;
-  const failed = run.cases.filter((c) => !c.passed);
+  if (!run || run.status !== "COMPLETE") return;
+  const failed = run.cases.filter((c) => c.status === "COMPLETE" && !c.passed);
   const { markdown, items } = await generateFixBrief({
     clientName: run.project.clientName,
     agentName: run.project.name,
