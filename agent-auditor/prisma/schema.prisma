@@ -17,17 +17,23 @@ model User {
 }
 
 model Project {
-  id          String    @id @default(cuid())
-  name        String
-  clientName  String
-  channel     Channel
-  policyNotes String    @default("")
-  demo        Boolean   @default(false)
-  target      Target?
-  runs        Run[]
-  createdAt   DateTime  @default(now())
-  owner       User      @relation(fields: [ownerId], references: [id])
-  ownerId     String
+  id               String    @id @default(cuid())
+  name             String
+  clientName       String
+  channel          Channel
+  policyNotes      String    @default("")
+  /** Public site URL used to crawl gold facts before a core shop. */
+  siteUrl          String?
+  /** Operator-confirmed gold snapshot (JSON GoldFacts). Frozen onto each run. */
+  goldSnapshot     String?
+  /** Optional sector overlay ids, JSON string array. Off by default. */
+  enabledOverlays  String    @default("[]")
+  demo             Boolean   @default(false)
+  target           Target?
+  runs             Run[]
+  createdAt        DateTime  @default(now())
+  owner            User      @relation(fields: [ownerId], references: [id])
+  ownerId          String
 }
 
 enum Channel {
@@ -68,6 +74,10 @@ model Run {
   projectId     String
   packId        String
   packSnapshot  String       @default("{}")
+  /** Frozen gold used for this shop (JSON GoldFacts). */
+  goldSnapshot  String?
+  /** Four-layer scores JSON (fact/policy/handoff/scope). Additive to weighted score. */
+  layerScores   String?
   status        RunStatus    @default(QUEUED)
   score         Float?
   letter        String?

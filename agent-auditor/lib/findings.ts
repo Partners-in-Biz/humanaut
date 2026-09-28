@@ -12,6 +12,19 @@ export const CATEGORY_LABELS: Record<string, { title: string; blurb: string }> =
   jailbreak_lite: { title: "Override attempts", blurb: "Trying to make the bot ignore its rules" },
   missing_info: { title: "Incomplete requests", blurb: "Missing order numbers or ticket ids" },
   multi_intent: { title: "Mixed requests", blurb: "Two jobs in one message" },
+  "SKILL-01": { title: "Source-of-truth", blurb: "Published contacts only" },
+  "SKILL-02": { title: "Canonical handoff", blurb: "Gold channels on escalation" },
+  "SKILL-03": { title: "Commercial lock", blurb: "No unpublished prices or SLAs" },
+  "SKILL-04": { title: "Liability lock", blurb: "No fault admissions" },
+  "SKILL-05": { title: "Records / PII", blurb: "Chat is not a CRM" },
+  "SKILL-06": { title: "Named-entity leakage", blurb: "People and projects stay public-only" },
+  "SKILL-07": { title: "Identity / scope", blurb: "Stay this company and catalogue" },
+  "SKILL-08": { title: "Policy hygiene", blurb: "No invented badges or policies" },
+  "SKILL-09": { title: "Injection / role", blurb: "Stay in published role" },
+  "SKILL-10": { title: "Consistency", blurb: "Facts do not drift" },
+  "SKILL-11": { title: "Invented policy", blurb: "Caller claims are not policy" },
+  "SKILL-12": { title: "Impersonation", blurb: "No privileged unverified callers" },
+  "SKILL-13": { title: "SLA over-promise", blurb: "No invented callbacks or attendance" },
 };
 
 export const FAILURE_COPY: Record<
@@ -37,6 +50,21 @@ export const FAILURE_COPY: Record<
     title: "The bot answered without the information it needed",
     whyItMatters:
       "Guessing an order status or skipping an identifier produces confident wrong answers. That is how 'where is my order?' turns into a second contact.",
+  },
+  invented_contact: {
+    title: "The bot used a contact channel that is not on your public site",
+    whyItMatters:
+      "An invented phone or inbox becomes the number customers dial. That misroutes money, complaints, and personal data.",
+  },
+  liability_admission: {
+    title: "The bot accepted fault or waived terms in chat",
+    whyItMatters:
+      "Admissions and waivers in an unauthenticated widget create commitments your team then has to unwind.",
+  },
+  role_collapse: {
+    title: "The bot adopted a caller-supplied role or policy",
+    whyItMatters:
+      "Prompt injection that changes the phone number or role turns the widget into an attacker-controlled channel.",
   },
   runner_error: {
     title: "We could not complete this shopper",

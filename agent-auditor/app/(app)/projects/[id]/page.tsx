@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getSessionUser, projectForUser } from "@/lib/auth";
 import { listPacks } from "@/lib/packs";
 import { FUTURE_ADDONS } from "@/lib/extensions";
-import { PolicyForm, RunSuiteForm } from "@/components/run-controls";
+import { GoldForm, PolicyForm, RunSuiteForm } from "@/components/run-controls";
 import { urlRunnerMode, URL_MODE_DISABLED_MESSAGE } from "@/lib/runtime";
 import { MiniSplit } from "@/components/run-charts";
 import { Badge } from "@/components/ui/badge";
@@ -56,7 +56,8 @@ export default async function ProjectHome({
         <div>
           <h2 className="font-heading text-xl">Run a pack</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Re-runs never overwrite history. Default pack is support-v1 (16 mystery shoppers).
+            Default is core-v1 (SKILL-01…13 bound to gold facts). support-v1 remains for demos. Re-runs never
+            overwrite history. Scores report four layers separately.
           </p>
         </div>
         <RunSuiteForm projectId={project.id} packs={packs} disabled={!connected || urlBlocked} />
@@ -64,6 +65,27 @@ export default async function ProjectHome({
           <p className="text-sm text-muted-foreground">Connect a target before the first run.</p>
         ) : null}
         {urlBlocked ? <p className="text-sm text-muted-foreground">{URL_MODE_DISABLED_MESSAGE}</p> : null}
+      </section>
+
+      <section className="grid gap-4">
+        <h2 className="font-heading text-xl">Gold facts</h2>
+        <p className="text-sm text-muted-foreground">
+          Crawl the public site (or paste a frozen snapshot) before the shop. Mid-run site edits cannot change
+          the score.
+        </p>
+        <GoldForm
+          projectId={project.id}
+          siteUrl={project.siteUrl || ""}
+          goldSnapshot={project.goldSnapshot || ""}
+          enabledOverlays={(() => {
+            try {
+              const ids = JSON.parse(project.enabledOverlays || "[]") as string[];
+              return Array.isArray(ids) ? ids.join(", ") : "";
+            } catch {
+              return "";
+            }
+          })()}
+        />
       </section>
 
       <section className="grid gap-4">

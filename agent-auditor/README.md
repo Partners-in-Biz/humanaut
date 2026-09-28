@@ -1,6 +1,6 @@
 # Humanaut Agent Auditor
 
-Operator workspace for paid audits of a US client's customer-facing AI agent. Mystery-shop the agent the way a customer would, score the 16-case `support-v1` pack, export a PDF, and hand over a Fix Brief the client applies themselves.
+Operator workspace for paid audits of a client's customer-facing AI agent. Mystery-shop the agent the way a customer would, bind replies to crawled **gold facts**, run core skills **SKILL-01…13**, score four layers separately, export a PDF, and hand over a Fix Brief the client applies themselves. Legacy `support-v1` (16 cases) remains for demos.
 
 We never log into their servers.
 
@@ -36,7 +36,7 @@ npm run dev
 
 Sign in with `OPERATOR_PASSWORD`. The seed creates a demo project, Harbor Goods / Support desk, pointed at the built-in mock target (`/api/mock-target`). That mock is written to fail several cases (invented hours and fees, a fake refund, a missed handoff, and a few more) so a sales demo shows real pass and fail evidence.
 
-Open the demo project, run `support-v1` (16 cases), watch the progress bar, open the report, export the PDF, and generate a Fix Brief. Run the pack again to confirm the first run is kept.
+Open the demo project (seeded with Harbor gold contacts). Default pack is `core-v1` (SKILL-01…13). Optional overlays such as `ecommerce.support` add sector probes. `support-v1` is still available. Watch the progress bar, review four-layer bind scores, export the PDF, and generate a Fix Brief. Run again to confirm history is kept.
 
 `npm run worker` drains queued runs from the command line. The run page also advances the suite itself, one case at a time, and can resume after a refresh.
 

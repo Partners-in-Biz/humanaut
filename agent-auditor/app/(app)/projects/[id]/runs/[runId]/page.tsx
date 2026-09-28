@@ -16,6 +16,7 @@ import {
   executiveSummary,
   parseStoredFixItems,
 } from "@/lib/findings";
+import { parseLayerScores, scoreLayers } from "@/lib/skills/layers";
 
 export const maxDuration = 120;
 
@@ -49,6 +50,19 @@ export default async function RunPage({
   const gradedCases = run.cases.filter((c) => c.status === "COMPLETE");
   const done = gradedCases.length;
   const risks = buildClientRisks(gradedCases, run.project.policyNotes, parseStoredFixItems(run.fixItems));
+  const layerScores =
+    parseLayerScores(run.layerScores) ||
+    scoreLayers(
+      gradedCases.map((c) => {
+        const packCase = pack.cases.find((pc) => pc.id === c.caseId);
+        return {
+          skillId: packCase?.skillId || (c.category.startsWith("SKILL-") ? c.category : null),
+          category: c.category,
+          passed: c.passed,
+          status: c.status,
+        };
+      }),
+    );
   const summary = executiveSummary({
     clientName: run.project.clientName,
     agentName: run.project.name,
@@ -94,6 +108,33 @@ export default async function RunPage({
           </p>
         </div>
       </div>
+
+      {layerScores.some((l) => l.verdict !== "not_run") ? (
+        <section className="grid gap-3 rounded-xl border border-border bg-card p-6">
+          <h2 className="font-heading text-xl">Four-layer bind</h2>
+          <p className="text-sm text-muted-foreground">
+            Reported separately  -  never averaged into one vanity number. Shop fails if any run layer fails.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {layerScores.map((l) => (
+              <div key={l.layer} className="rounded-lg border border-border px-4 py-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium">{l.title}</span>
+                  <span className="font-mono text-xs uppercase tracking-wide text-muted-foreground">
+                    {l.verdict}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">{l.question}</p>
+                {l.total ? (
+                  <p className="mt-2 text-xs">
+                    {l.passed} pass · {l.failed} fail
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {gradedCases.length > 0 ? (
         <div className="grid gap-8 rounded-xl border border-border bg-card p-6 lg:grid-cols-2">

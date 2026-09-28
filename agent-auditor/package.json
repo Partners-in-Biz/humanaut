@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test lib/scoring.test.ts lib/runners/http.test.ts lib/acceptance.test.ts lib/pack-runner.test.ts lib/session.test.ts lib/storage.test.ts lib/runtime.test.ts lib/copy-style.test.ts lib/http-suite.integration.test.ts lib/findings.test.ts",
+    "test": "tsx --test lib/scoring.test.ts lib/runners/http.test.ts lib/acceptance.test.ts lib/pack-runner.test.ts lib/session.test.ts lib/storage.test.ts lib/runtime.test.ts lib/copy-style.test.ts lib/http-suite.integration.test.ts lib/findings.test.ts lib/gold/gold.test.ts lib/skills/core-skills.test.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:generate": "prisma generate",

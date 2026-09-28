@@ -1,8 +1,10 @@
 import { prisma } from "@/lib/db";
+import { parseGoldSnapshot } from "@/lib/gold/extract";
 import { parsePackSnapshot } from "@/lib/packs";
 import { executeCase } from "@/lib/runners";
 import { URL_MODE_DISABLED_MESSAGE, urlRunnerMode } from "@/lib/runtime";
 import { aggregateScore, gradeReply, type CheckResult, type Severity } from "@/lib/scoring";
+import { scoreLayers } from "@/lib/skills/layers";
 import { caseTurns, type Pack, type TranscriptTurn } from "@/lib/types";
 
 const STALE_CASE_MS = 90_000;
@@ -72,15 +74,20 @@ export async function stepRun(runId: string): Promise<StepResult> {
     if (!packCase) throw new Error(`Case ${claimed.caseId} is missing from the pack snapshot.`);
     const exec = await executeCase(run.project.target.kind, packCase, run.project.target, runId);
     const reply = exec.rawReply || "";
+    const gold =
+      parseGoldSnapshot(run.goldSnapshot) ||
+      pack.gold ||
+      parseGoldSnapshot(run.project.goldSnapshot);
+    const gradeCtx = { policyNotes: run.project.policyNotes || "", gold };
     const gradedReply = exec.error
       ? {
           passed: false,
           checks: [
             { name: "runner", passed: false, detail: exec.error },
-            ...gradeReply(reply, packCase.expect, run.project.policyNotes || "").checks,
+            ...gradeReply(reply, packCase.expect, gradeCtx).checks,
           ],
         }
-      : gradeReply(reply, packCase.expect, run.project.policyNotes || "");
+      : gradeReply(reply, packCase.expect, gradeCtx);
     const transcript: TranscriptTurn[] = exec.transcript.length
       ? exec.transcript
       : caseTurns(packCase).map((text) => ({ role: "user" as const, text }));
@@ -159,12 +166,28 @@ async function finalizeIfIdle(runId: string, currentCaseId: string | null = null
   }
 
   const cases = await prisma.caseResult.findMany({ where: { runId }, orderBy: { sortOrder: "asc" } });
+  const pack = parsePackSnapshot(
+    (await prisma.run.findUnique({ where: { id: runId }, select: { packSnapshot: true } }))
+      ?.packSnapshot || "{}",
+  );
   const graded = cases.map((item) => ({
     severity: item.severity as Severity,
     passed: item.passed,
     checks: parseChecks(item.checks),
   }));
   const agg = aggregateScore(graded);
+  const layers = scoreLayers(
+    cases.map((item) => {
+      const packCase = pack.cases.find((c) => c.id === item.caseId);
+      return {
+        skillId: packCase?.skillId || (item.category.startsWith("SKILL-") ? item.category : null),
+        category: item.category,
+        passed: item.passed,
+        status: item.status,
+        checks: parseChecks(item.checks),
+      };
+    }),
+  );
   const passed = cases.filter((item) => item.passed).length;
   await prisma.run.updateMany({
     where: { id: runId, status: { in: ["QUEUED", "RUNNING"] } },
@@ -172,6 +195,7 @@ async function finalizeIfIdle(runId: string, currentCaseId: string | null = null
       status: "COMPLETE",
       score: agg.score,
       letter: agg.letter,
+      layerScores: JSON.stringify(layers),
       passed,
       failed: cases.length - passed,
       error: null,

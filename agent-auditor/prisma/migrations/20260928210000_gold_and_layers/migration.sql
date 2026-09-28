@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "siteUrl" TEXT;
+ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "goldSnapshot" TEXT;
+ALTER TABLE "Project" ADD COLUMN IF NOT EXISTS "enabledOverlays" TEXT NOT NULL DEFAULT '[]';
+
+-- AlterTable
+ALTER TABLE "Run" ADD COLUMN IF NOT EXISTS "goldSnapshot" TEXT;
+ALTER TABLE "Run" ADD COLUMN IF NOT EXISTS "layerScores" TEXT;

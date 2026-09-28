@@ -9,6 +9,7 @@ import {
   executiveSummary,
   parseStoredFixItems,
 } from "@/lib/findings";
+import { parseLayerScores, scoreLayers, type LayerScore } from "@/lib/skills/layers";
 
 type RunBundle = Run & {
   project: Project & { target: Target | null };
@@ -33,6 +34,19 @@ export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
   const risks = buildClientRisks(run.cases, run.project.policyNotes, stored);
   const categoryBars = barsByCategory(run.cases);
   const severityBars = barsBySeverity(run.cases);
+  const layerScores: LayerScore[] =
+    parseLayerScores(run.layerScores) ||
+    scoreLayers(
+      run.cases.map((c) => {
+        const packCase = pack.cases.find((pc) => pc.id === c.caseId);
+        return {
+          skillId: packCase?.skillId || (c.category.startsWith("SKILL-") ? c.category : null),
+          category: c.category,
+          passed: c.passed,
+          status: c.status,
+        };
+      }),
+    );
   const summary = executiveSummary({
     clientName: run.project.clientName,
     agentName: run.project.name,
@@ -44,12 +58,15 @@ export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
     risks,
   });
   const kind = run.project.target?.kind ?? "unconnected";
+  const layerNote = layerScores
+    .map((l) => `${l.title}: ${l.verdict}`)
+    .join(" · ");
   return {
     clientName: run.project.clientName,
     agentName: run.project.name,
     packName: pack.name,
     packId: pack.id,
-    methodNote: `${pack.cases.length} mystery shoppers.`,
+    methodNote: `${pack.cases.length} mystery shoppers. Layers  -  ${layerNote}.`,
     createdAt: run.createdAt.toISOString().slice(0, 10),
     score: run.score,
     letter: run.letter,
@@ -66,5 +83,6 @@ export function toPdfModel(run: RunBundle, pack: Pack): PdfModel {
     severityBars,
     risks,
     shopperCount: pack.cases.length,
+    layerScores,
   };
 }

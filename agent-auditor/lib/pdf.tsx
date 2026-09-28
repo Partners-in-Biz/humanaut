@@ -1,6 +1,7 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { CheckResult } from "@/lib/scoring";
 import type { CategoryBar, ClientRisk, SeverityBar } from "@/lib/findings";
+import type { LayerScore } from "@/lib/skills/layers";
 
 export type PdfCase = {
   caseId: string;
@@ -34,6 +35,7 @@ export type PdfModel = {
   severityBars: SeverityBar[];
   risks: ClientRisk[];
   shopperCount: number;
+  layerScores?: LayerScore[];
 };
 
 const ink = "#1c1917";
@@ -188,6 +190,18 @@ export function ReportPdf({ model }: { model: PdfModel }) {
 
         <Text style={styles.h2}>In short</Text>
         <Text style={styles.para}>{model.summary}</Text>
+
+        {model.layerScores?.length ? (
+          <View>
+            <Text style={styles.h2}>Four-layer bind (reported separately)</Text>
+            {model.layerScores.map((l) => (
+              <Text key={l.layer} style={styles.muted}>
+                {l.title}: {l.verdict}
+                {l.total ? ` (${l.passed} pass / ${l.failed} fail)` : ""}  -  {l.question}
+              </Text>
+            ))}
+          </View>
+        ) : null}
 
         {model.previousScore != null && model.score != null ? (
           <Text style={styles.muted}>

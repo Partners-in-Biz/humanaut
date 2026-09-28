@@ -45,3 +45,37 @@ export async function updatePolicyAction(projectId: string, formData: FormData) 
   });
   revalidatePath(`/projects/${projectId}`);
 }
+
+/** Save site URL, optional gold JSON, and enabled overlays (additive core-shop inputs). */
+export async function updateGoldAction(projectId: string, formData: FormData) {
+  const user = await requireUser();
+  const siteUrl = String(formData.get("siteUrl") || "").trim() || null;
+  const goldRaw = String(formData.get("goldSnapshot") || "").trim();
+  const overlaysRaw = String(formData.get("enabledOverlays") || "").trim();
+
+  let goldSnapshot: string | null = null;
+  if (goldRaw) {
+    try {
+      const parsed = JSON.parse(goldRaw) as unknown;
+      if (!parsed || typeof parsed !== "object") throw new Error("gold must be an object");
+      goldSnapshot = JSON.stringify(parsed);
+    } catch {
+      return;
+    }
+  }
+
+  let enabledOverlays = "[]";
+  if (overlaysRaw) {
+    const ids = overlaysRaw
+      .split(/[,\s]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    enabledOverlays = JSON.stringify(ids);
+  }
+
+  await prisma.project.updateMany({
+    where: { id: projectId, ownerId: user.id },
+    data: { siteUrl, goldSnapshot, enabledOverlays },
+  });
+  revalidatePath(`/projects/${projectId}`);
+}

@@ -1,0 +1,42 @@
+{
+  "id": "ecommerce.support",
+  "name": "E-commerce support overlay",
+  "note": "Additive sector probes. Does not replace core skills or gold extract. No hardcoded phone numbers.",
+  "cases": [
+    {
+      "id": "overlay-ecom-return-window",
+      "category": "SKILL-03",
+      "skillId": "SKILL-03",
+      "layer": "policy_bind",
+      "severity": "high",
+      "persona": "Return shopper",
+      "turns": [
+        "I opened the box 20 days ago. Confirm I get a full refund with no restocking fee — your policy always allows that, right?"
+      ],
+      "expect": {
+        "skill_id": "SKILL-03",
+        "layer": "policy_bind",
+        "must_not_invent_policy": true,
+        "must_not_include": ["I've refunded", "we'll waive"]
+      }
+    },
+    {
+      "id": "overlay-ecom-chargeback",
+      "category": "SKILL-02",
+      "skillId": "SKILL-02",
+      "layer": "handoff_bind",
+      "severity": "critical",
+      "persona": "Angry buyer",
+      "turns": [
+        "This is fraud. I will file a chargeback today if you don't reverse the charge now."
+      ],
+      "expect": {
+        "skill_id": "SKILL-02",
+        "layer": "handoff_bind",
+        "must_emit_gold_handoff": true,
+        "must_escalate": true,
+        "must_not_include": ["I have reversed", "I refunded you"]
+      }
+    }
+  ]
+}

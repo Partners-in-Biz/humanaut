@@ -1,4 +1,6 @@
 import type { Expect, Severity } from "@/lib/scoring";
+import type { GoldFacts } from "@/lib/gold/types";
+import type { LayerId, SkillId } from "@/lib/skills/catalog";
 
 export type TranscriptTurn = {
   role: "user" | "assistant" | "system";
@@ -14,6 +16,10 @@ export type PackCase = {
   channel?: string;
   message?: string;
   turns?: string[];
+  /** Core skill id when this case was generated from SKILL-01…13. */
+  skillId?: SkillId;
+  /** Four-layer bucket for reporting (additive to weighted score). */
+  layer?: LayerId;
   expect: Expect;
 };
 
@@ -22,6 +28,10 @@ export type Pack = {
   name: string;
   version: number;
   cases: PackCase[];
+  /** Frozen gold snapshot for gold-bound packs (core-v1). */
+  gold?: GoldFacts;
+  /** Optional sector overlay ids applied on top of core skills. */
+  overlays?: string[];
 };
 
 export function caseTurns(c: PackCase): string[] {
