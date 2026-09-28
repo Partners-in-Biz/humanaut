@@ -681,7 +681,55 @@ h2 {
     font-size: 40px;
   }
 
+  .cockpit {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 28px 14px 16px;
+  }
+
+  .hud-chip,
+  .hud-chip.ops,
+  .hud-chip.ready,
+  .hud-chip.inbound,
+  .hud-chip.pipeline,
+  .hud-chip.bottom-ops,
+  .hud-chip.signal {
+    position: static;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    min-width: 0;
+    text-align: left;
+  }
+
   .cockpit-core {
-    inset: 130px 40px 130px;
+    position: static;
+    inset: auto;
+    grid-column: 1 / -1;
+    padding: 14px 8px 6px;
+  }
+
+  .cockpit-core .ring {
+    width: 148px;
+    height: 148px;
+  }
+
+  .cockpit-core img {
+    width: 104px;
+    height: 104px;
+  }
+
+  .cockpit-foot {
+    position: static;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 6px;
+    margin-top: 2px;
   }
 }
