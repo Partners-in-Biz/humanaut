@@ -117,7 +117,7 @@ There is no build step. A post is one HTML file plus one entry in `posts/index.j
    python3 -m http.server 4173
    ```
 
-   Open `http://127.0.0.1:4173/blog` and `http://127.0.0.1:4173/blog/name-the-leak`. Python may add a trailing slash on `/blog`. Vercel serves `/blog` without one.
+   On that server, open `http://127.0.0.1:4173/blog/`, `http://127.0.0.1:4173/blog/name-the-leak.html`, and the template at `http://127.0.0.1:4173/posts/_example.html`. Python keeps the `.html` suffix. Vercel `cleanUrls` serves the same files at `/blog`, `/blog/name-the-leak`, and `/posts/_example`.
 
 ### Field notes
 
