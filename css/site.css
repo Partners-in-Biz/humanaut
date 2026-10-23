@@ -1,3 +1,9 @@
+/* Loaded by every page, including /blog.
+   Marketing pages also inline this file, plus css/fonts.css, so the
+   first paint does not wait on a stylesheet. /blog keeps the Google
+   Fonts link in its own HTML. Re-run scripts/inline-critical.py after
+   editing this file or css/fonts.css. */
+
 :root {
   --bg: #050b16;
   --bg-elev: #08111e;
@@ -273,10 +279,12 @@ h2 {
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
 }
 
-.leak-card h3 {
+.leak-card .card-title {
+  display: block;
   margin: 0 0 6px;
   font-family: var(--font-display);
   font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.03em;
 }
 
@@ -412,11 +420,13 @@ h2 {
   border-radius: 50%;
 }
 
-.cockpit-core h3 {
+.cockpit-core .card-title {
   margin: 14px 0 0;
+  color: var(--text);
   font-family: var(--font-display);
-  letter-spacing: 0.18em;
   font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
 }
 
 .cockpit-core p {
@@ -534,7 +544,8 @@ h2 {
   gap: 24px;
 }
 
-.site-footer h4 {
+.site-footer h4,
+.footer-label {
   margin: 0 0 10px;
   color: var(--text);
   font-size: 13px;
@@ -995,4 +1006,154 @@ h2 {
   .post-body {
     font-size: 16px;
   }
+}
+
+.page-card h2.card-title,
+.step-card h2.card-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+}
+
+.founder {
+  padding: 28px 24px 24px;
+  margin: 8px 0 12px;
+}
+
+.founder h2 {
+  font-size: clamp(28px, 4vw, 40px);
+  margin: 0 0 14px;
+}
+
+.card.founder p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 68ch;
+}
+
+.founder-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 6px;
+}
+
+.card.founder a:not(.btn) {
+  color: var(--cyan);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card .enquiry-intro {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 16px;
+  max-width: 68ch;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px;
+}
+
+.field label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(5, 11, 22, 0.55);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+  border-color: var(--line-strong);
+}
+
+.card .form-note,
+.card .form-status {
+  margin: 0 0 14px;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 68ch;
+}
+
+.form-note a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form-status:not([hidden]) {
+  margin-top: 14px;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0 36px;
+}
+
+.prose {
+  max-width: 68ch;
+  margin: 8px 0 36px;
+}
+
+.prose h2 {
+  font-size: clamp(26px, 3vw, 34px);
+  margin: 28px 0 10px;
+}
+
+.prose p,
+.prose li {
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.prose ul {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+
+.prose li + li {
+  margin-top: 6px;
+}
+
+.prose a,
+.cta-band .cta-alt a {
+  color: var(--cyan);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cta-band .cta-alt {
+  margin: 0;
+  font-size: 14px;
 }
