@@ -1,3 +1,11 @@
 {
-  "posts": []
+  "posts": [
+    {
+      "title": "We run our business with a team of AI bots. Here's the setup, free.",
+      "date": "2026-10-23",
+      "summary": "How we set up a chief of staff bot, a LinkedIn bot and a research bot, what broke first, and the free kit to build your own.",
+      "readTime": "2 min read",
+      "url": "/blog/build-your-ai-team"
+    }
+  ]
 }

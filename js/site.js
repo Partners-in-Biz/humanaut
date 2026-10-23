@@ -106,8 +106,45 @@ function initCtas() {
   });
 }
 
+function oneLine(value) {
+  return String(value || "").replace(/[\r\n]+/g, " ").trim();
+}
+
+function initEnquiry() {
+  const form = document.querySelector(".enquiry-form");
+  if (!form) return;
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = oneLine(form.elements.name && form.elements.name.value);
+    const email = oneLine(form.elements.email && form.elements.email.value);
+    const business = oneLine(form.elements.business && form.elements.business.value);
+    const message = String((form.elements.message && form.elements.message.value) || "").trim();
+    const body = [
+      "Name: " + name,
+      "Email: " + email,
+      "Business: " + business,
+      "",
+      message,
+    ].join("\n");
+    const href =
+      "mailto:stean@humanautai.com?subject=" +
+      encodeURIComponent("Enquiry from " + name) +
+      "&body=" +
+      encodeURIComponent(body);
+    const status = document.getElementById("enquiry-status");
+    if (status) {
+      status.hidden = false;
+      status.textContent =
+        "Your email app should open with this enquiry addressed to stean@humanautai.com. Send that email to reach Stean. He replies by email.";
+    }
+    window.location.href = href;
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initCtas();
   initNav();
   initNameTheLeak();
+  initEnquiry();
 });
