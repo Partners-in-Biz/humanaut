@@ -411,7 +411,12 @@
       }).then(function (result) {
         if (result.body && result.body.ok) {
           signup.reset();
-          if (signupSuccess) signupSuccess.hidden = false;
+          if (signupSuccess) {
+            signupSuccess.textContent = result.body.mode === "doi"
+              ? "Check your inbox to confirm your email."
+              : "You are on the list. We will email the checklist and new lessons.";
+            signupSuccess.hidden = false;
+          }
           return;
         }
         if (result.body && result.body.code === "not_configured") {

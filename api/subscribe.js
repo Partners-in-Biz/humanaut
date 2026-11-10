@@ -82,32 +82,79 @@ async function allowRequest(ip, now) {
   return allowMemory(ip, stamp);
 }
 
+const DEFAULT_REDIRECT = "https://humanautai.com/resources?confirmed=1";
+
 function configured() {
   return Boolean(process.env.BREVO_API_KEY && LIST_ID.test(String(process.env.BREVO_LIST_ID || "").trim()));
+}
+
+function doiTemplateId() {
+  const raw = String(process.env.BREVO_DOI_TEMPLATE_ID || "").trim();
+  if (!raw) return null;
+  if (!LIST_ID.test(raw)) return false;
+  return Number(raw);
+}
+
+function redirectUrl() {
+  const raw = String(process.env.BREVO_DOI_REDIRECT_URL || "").trim();
+  if (/^https?:\/\/\S+$/i.test(raw)) return raw;
+  return DEFAULT_REDIRECT;
+}
+
+function alreadySubscribed(payload) {
+  if (!payload || typeof payload !== "object") return false;
+  const code = String(payload.code || "");
+  if (code === "duplicate_parameter" || code === "duplicate_request") return true;
+  const message = String(payload.message || "");
+  return /already (exist|subscribed|in list|associated)/i.test(message) || /contact already/i.test(message);
+}
+
+async function brevoPayload(response) {
+  try {
+    if (response && typeof response.json === "function") return await response.json();
+  } catch (err) {
+    return null;
+  }
+  return null;
 }
 
 async function addContact(fields) {
   const attributes = {};
   if (fields.firstName) attributes.FIRSTNAME = fields.firstName;
-  const response = await fetch("https://api.brevo.com/v3/contacts", {
-    method: "POST",
-    headers: {
-      "api-key": process.env.BREVO_API_KEY,
-      "Content-Type": "application/json",
-      Accept: "application/json"
-    },
-    body: JSON.stringify({
-      email: fields.email,
-      attributes,
-      listIds: [Number(process.env.BREVO_LIST_ID)],
-      updateEnabled: true
-    })
-  });
-  if (!response.ok) {
-    const err = new Error("Brevo rejected the contact");
-    err.status = response.status;
-    throw err;
-  }
+  const templateId = doiTemplateId();
+  const doi = typeof templateId === "number";
+  const body = doi
+    ? {
+        email: fields.email,
+        includeListIds: [Number(process.env.BREVO_LIST_ID)],
+        templateId: templateId,
+        redirectionUrl: redirectUrl()
+      }
+    : {
+        email: fields.email,
+        attributes: attributes,
+        listIds: [Number(process.env.BREVO_LIST_ID)],
+        updateEnabled: true
+      };
+  if (doi && fields.firstName) body.attributes = attributes;
+  const response = await fetch(
+    doi ? "https://api.brevo.com/v3/contacts/doubleOptinConfirmation" : "https://api.brevo.com/v3/contacts",
+    {
+      method: "POST",
+      headers: {
+        "api-key": process.env.BREVO_API_KEY,
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: JSON.stringify(body)
+    }
+  );
+  if (response.ok) return { doi: doi };
+  const payload = await brevoPayload(response);
+  if (alreadySubscribed(payload)) return { doi: doi };
+  const err = new Error("Brevo rejected the contact");
+  err.status = response.status;
+  throw err;
 }
 
 async function handler(req, res) {
@@ -136,7 +183,7 @@ async function handler(req, res) {
     res.status(400).json({ ok: false, code: "invalid", message: parsed.errors[0] });
     return;
   }
-  if (!configured()) {
+  if (!configured() || doiTemplateId() === false) {
     res.status(503).json({
       ok: false,
       code: "not_configured",
@@ -145,8 +192,9 @@ async function handler(req, res) {
     return;
   }
 
+  let saved;
   try {
-    await addContact(parsed);
+    saved = await addContact(parsed);
   } catch (err) {
     res.status(502).json({
       ok: false,
@@ -156,7 +204,9 @@ async function handler(req, res) {
     return;
   }
 
-  res.status(200).json({ ok: true });
+  const body = { ok: true };
+  if (saved && saved.doi) body.mode = "doi";
+  res.status(200).json(body);
 }
 
 module.exports = handler;

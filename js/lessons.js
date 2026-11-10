@@ -1,6 +1,10 @@
 (function () {
   var list = document.getElementById("lesson-list");
   var lesson = document.getElementById("lesson");
+  var confirmed = document.getElementById("confirmed-note");
+  if (confirmed && new URLSearchParams(window.location.search).get("confirmed") === "1") {
+    confirmed.hidden = false;
+  }
   if (!list && !lesson) return;
 
   var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

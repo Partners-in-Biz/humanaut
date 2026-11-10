@@ -35,6 +35,8 @@ const valid = {
 handler._hits.clear();
 delete process.env.BREVO_API_KEY;
 delete process.env.BREVO_LIST_ID;
+delete process.env.BREVO_DOI_TEMPLATE_ID;
+delete process.env.BREVO_DOI_REDIRECT_URL;
 
 const get = await call("GET", valid, "203.0.113.21");
 assert.equal(get.statusCode, 405);
@@ -114,8 +116,81 @@ const limited = await call("POST", valid, ip);
 assert.equal(limited.statusCode, 429);
 assert.equal(limited.body.code, "rate_limit");
 
+delete process.env.BREVO_DOI_TEMPLATE_ID;
+delete process.env.BREVO_DOI_REDIRECT_URL;
+process.env.BREVO_API_KEY = "xkeysib-test-not-a-real-key";
+process.env.BREVO_LIST_ID = "42";
+process.env.BREVO_DOI_TEMPLATE_ID = "7";
+
+function brevoError(status, payload) {
+  return {
+    ok: false,
+    status,
+    json: async () => payload
+  };
+}
+
+sent = null;
+global.fetch = async (url, init) => {
+  sent = { url, init: JSON.parse(init.body), key: init.headers["api-key"] };
+  return { ok: true, status: 201, json: async () => ({}) };
+};
+const doi = await call("POST", valid, "203.0.113.31");
+assert.equal(doi.statusCode, 200);
+assert.equal(doi.body.ok, true);
+assert.equal(doi.body.mode, "doi");
+assert.equal(sent.url, "https://api.brevo.com/v3/contacts/doubleOptinConfirmation");
+assert.equal(sent.init.email, "ada@example.com");
+assert.deepEqual(sent.init.includeListIds, [42]);
+assert.equal(sent.init.templateId, 7);
+assert.equal(sent.init.redirectionUrl, "https://humanautai.com/resources?confirmed=1");
+assert.equal(sent.init.attributes.FIRSTNAME, "Ada");
+assert.equal(JSON.stringify(doi.body).includes("xkeysib"), false);
+assert.equal(Object.keys(doi.body).join(","), "ok,mode");
+
+process.env.BREVO_DOI_REDIRECT_URL = "https://humanautai.com/thanks";
+const redirected = await call("POST", { email: "no-name@example.com" }, "203.0.113.32");
+assert.equal(redirected.statusCode, 200);
+assert.equal(redirected.body.mode, "doi");
+assert.equal(sent.init.redirectionUrl, "https://humanautai.com/thanks");
+assert.equal(sent.init.attributes, undefined);
+
+global.fetch = async () => brevoError(400, { code: "duplicate_parameter", message: "Contact already exist" });
+const duplicate = await call("POST", valid, "203.0.113.33");
+assert.equal(duplicate.statusCode, 200);
+assert.equal(duplicate.body.ok, true);
+assert.equal(duplicate.body.mode, "doi");
+assert.equal(JSON.stringify(duplicate.body).includes("already"), false);
+assert.equal(JSON.stringify(duplicate.body).includes("duplicate_parameter"), false);
+
+global.fetch = async () => brevoError(400, { code: "invalid_parameter", message: "Contact already subscribed to the list" });
+const subscribed = await call("POST", valid, "203.0.113.34");
+assert.equal(subscribed.statusCode, 200);
+assert.equal(subscribed.body.mode, "doi");
+assert.equal(JSON.stringify(subscribed.body).includes("subscribed"), false);
+
+global.fetch = async () => brevoError(400, { code: "invalid_parameter", message: "api-key xkeysib-test-not-a-real-key was rejected" });
+const leaked = await call("POST", valid, "203.0.113.35");
+assert.equal(leaked.statusCode, 502);
+assert.equal(leaked.body.code, "send_failed");
+assert.equal(JSON.stringify(leaked.body).includes("xkeysib"), false);
+assert.equal(JSON.stringify(leaked.body).includes("rejected"), false);
+
+process.env.BREVO_DOI_TEMPLATE_ID = "not-a-template";
+let doiFetches = 0;
+global.fetch = async () => {
+  doiFetches += 1;
+  return { ok: true, status: 201 };
+};
+const badTemplate = await call("POST", valid, "203.0.113.36");
+assert.equal(badTemplate.statusCode, 503);
+assert.equal(badTemplate.body.code, "not_configured");
+assert.equal(doiFetches, 0);
+
 delete process.env.BREVO_API_KEY;
 delete process.env.BREVO_LIST_ID;
+delete process.env.BREVO_DOI_TEMPLATE_ID;
+delete process.env.BREVO_DOI_REDIRECT_URL;
 handler._hits.clear();
 
 console.log("subscribe api ok");

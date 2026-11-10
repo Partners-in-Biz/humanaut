@@ -1152,6 +1152,12 @@ h3 { font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.15; }
   max-width: 62ch;
 }
 
+.confirm-note {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  margin: 0.35rem 0 0;
+}
+
 .consent a, .post-body a { color: var(--accent); }
 
 .lesson-list { padding-bottom: 0.25rem; }

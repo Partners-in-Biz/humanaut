@@ -53,12 +53,14 @@ Contact notes (Resend). All three are required:
 - `CONTACT_TO` (the studio inbox; set on Vercel, left empty in this repo)
 - `CONTACT_FROM` (an address on a domain verified in Resend; set on Vercel, left empty in this repo)
 
-Lessons list (Brevo). Both are required:
+Lessons list (Brevo). The key and list id are required:
 
 - `BREVO_API_KEY`
 - `BREVO_LIST_ID` (numeric Brevo list id)
+- `BREVO_DOI_TEMPLATE_ID` (optional numeric double opt-in template id)
+- `BREVO_DOI_REDIRECT_URL` (optional confirmation redirect)
 
-`POST /api/subscribe` checks the email, ignores a filled honeypot field, and adds the contact to that list. First name is optional. If either Brevo variable is missing, the handler returns `503` `not_configured` and does not call Brevo.
+`POST /api/subscribe` checks the email and ignores a filled honeypot field. First name is optional. If the key or list id is missing, the handler returns `503` `not_configured` and does not call Brevo. When `BREVO_DOI_TEMPLATE_ID` is set, the handler asks Brevo to send a confirmation email and the page says to check the inbox. When it is unset, the handler adds the contact to the list directly. The default confirmation redirect is `https://humanautai.com/resources?confirmed=1`.
 
 ## Add a lesson
 

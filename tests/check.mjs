@@ -384,6 +384,10 @@ await page.route("**/api/subscribe", async (route) => {
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
     return;
   }
+  if (body && body.email === "doi@example.com") {
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, mode: "doi" }) });
+    return;
+  }
   await route.fulfill({
     status: 503,
     contentType: "application/json",
@@ -408,8 +412,20 @@ await page.locator("#subscribe input[name='email']").fill("ready@example.com");
 await page.locator("#subscribe button[type='submit']").click();
 await page.waitForTimeout(200);
 if (await page.locator("#subscribe-success").isHidden()) problems.push("lesson signup success hidden");
+const addedText = await page.locator("#subscribe-success").innerText();
+if (!addedText.includes("You are on the list")) problems.push(`direct success copy ${addedText}`);
 const emailLeft = await page.locator("#subscribe input[name='email']").inputValue();
 if (emailLeft) problems.push("lesson signup not reset");
+
+await page.goto(base + "/resources/index.html?confirmed=1", { waitUntil: "networkidle" });
+if (await page.locator("#confirmed-note").isHidden()) problems.push("confirmed note hidden");
+const confirmedText = await page.locator("#confirmed-note").innerText();
+if (confirmedText !== "You're confirmed. Lessons below.") problems.push(`confirmed copy ${confirmedText}`);
+await page.locator("#subscribe input[name='email']").fill("doi@example.com");
+await page.locator("#subscribe button[type='submit']").click();
+await page.waitForTimeout(200);
+const doiText = await page.locator("#subscribe-success").innerText();
+if (doiText !== "Check your inbox to confirm your email.") problems.push(`doi success copy ${doiText}`);
 
 const quiet = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
 const quietPage = await quiet.newPage();
