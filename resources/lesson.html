@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lesson | Humanaut AI</title>
   <meta name="description" content="A free lesson from running an AI team at Humanaut.">
+  <link rel="canonical" href="https://humanautai.com/resources/lesson">
+  <script>
+    (function () {
+      var slug = new URLSearchParams(location.search).get("slug");
+      if (!slug || !/^[a-z0-9-]+$/.test(slug)) return;
+      var link = document.querySelector('link[rel="canonical"]');
+      if (link) link.href = "https://humanautai.com/resources/lesson?slug=" + slug;
+    })();
+  </script>
   <link rel="icon" href="../assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
