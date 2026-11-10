@@ -22,6 +22,10 @@ for (const size of widths) {
     const res = await page.goto(base + path, { waitUntil: "networkidle" });
     const status = res ? res.status() : 0;
     if (status !== 200) problems.push(`${size.name} ${path} status ${status}`);
+    const html = await page.content();
+    if (/mailto:/i.test(html) || /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(html)) {
+      problems.push(`${size.name} ${path} rendered an email address`);
+    }
     await page.waitForTimeout(400);
     const report = await page.evaluate(() => {
       const issues = [];
@@ -340,7 +344,7 @@ await page.route("**/api/contact", async (route) => {
     body: JSON.stringify({
       ok: false,
       code,
-      message: code === "send_failed" ? "The note could not be sent. Email stean@humanautai.com and Stean will read it himself." : "Email sending is not set up on this copy of the site yet."
+      message: code === "send_failed" ? "The note could not be sent. Try the contact form again in a little while." : "Email sending is not set up on this copy of the site yet."
     })
   });
 });
@@ -358,13 +362,15 @@ await fillNote("Studio", "Calls are going unanswered.");
 if (await page.locator("#note-fallback").isHidden()) problems.push("fallback hidden when not configured");
 if (await page.locator("#note-success").isVisible()) problems.push("success shown when not configured");
 const fallbackText = await page.locator("#note-fallback").innerText();
-if (!fallbackText.includes("stean@humanautai.com")) problems.push("fallback missing email");
+if (!fallbackText.includes("contact form")) problems.push("fallback missing contact form");
+if (fallbackText.includes("@")) problems.push("fallback shows an email address");
 
 await page.goto(base + "/contact.html", { waitUntil: "networkidle" });
 await fillNote("fail", "Please reply.");
 if (await page.locator("#note-error").isHidden()) problems.push("send failure hid error");
 const sendError = await page.locator("#note-error").innerText();
-if (!sendError.includes("stean@humanautai.com")) problems.push(`send error copy ${sendError}`);
+if (!sendError.includes("contact form")) problems.push(`send error copy ${sendError}`);
+if (sendError.includes("@")) problems.push("send error shows an email address");
 
 await page.goto(base + "/contact.html", { waitUntil: "networkidle" });
 await fillNote("ready", "Please reply.");
@@ -394,6 +400,10 @@ await page.goto(base + "/resources/lesson.html?slug=approve-words-before-image",
 await page.waitForFunction(() => document.querySelector("#lesson-title") && document.querySelector("#lesson-title").textContent.includes("approve the words"));
 const lessonBody = await page.locator("#lesson-body").innerText();
 if (!lessonBody.includes("Save the correction.")) problems.push("lesson body missing post copy");
+const lessonHtml = await page.content();
+if (/mailto:/i.test(lessonHtml) || /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(lessonHtml)) {
+  problems.push("lesson page rendered an email address");
+}
 await page.locator("#subscribe input[name='email']").fill("ready@example.com");
 await page.locator("#subscribe button[type='submit']").click();
 await page.waitForTimeout(200);

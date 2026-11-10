@@ -350,12 +350,12 @@
         }
         if (error) {
           error.hidden = false;
-          error.textContent = (result.body && result.body.message) || "The note could not be sent. Email stean@humanautai.com and Stean will read it himself.";
+          error.textContent = (result.body && result.body.message) || "The note could not be sent. Try the contact form again in a little while.";
         }
       }).catch(function () {
         if (error) {
           error.hidden = false;
-          error.textContent = "The note could not be sent. Email stean@humanautai.com and Stean will read it himself.";
+          error.textContent = "The note could not be sent. Try the contact form again in a little while.";
         }
       }).then(function () {
         if (submit) {
@@ -420,12 +420,12 @@
         }
         if (signupError) {
           signupError.hidden = false;
-          signupError.textContent = (result.body && result.body.message) || "The signup could not be saved. Email stean@humanautai.com and we will add you by hand.";
+          signupError.textContent = (result.body && result.body.message) || "The signup could not be saved. Use the contact form and we will add you by hand.";
         }
       }).catch(function () {
         if (signupError) {
           signupError.hidden = false;
-          signupError.textContent = "The signup could not be saved. Email stean@humanautai.com and we will add you by hand.";
+          signupError.textContent = "The signup could not be saved. Use the contact form and we will add you by hand.";
         }
       }).then(function () {
         if (signupButton) {

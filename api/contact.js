@@ -131,7 +131,7 @@ async function handler(req, res) {
     res.status(429).json({
       ok: false,
       code: "rate_limit",
-      message: "Too many notes from this connection. Wait a little, or email stean@humanautai.com."
+      message: "Too many notes from this connection. Wait a little, then try the contact form again."
     });
     return;
   }
@@ -160,7 +160,7 @@ async function handler(req, res) {
     res.status(502).json({
       ok: false,
       code: "send_failed",
-      message: "The note could not be sent. Email stean@humanautai.com and Stean will read it himself."
+      message: "The note could not be sent. Try the contact form again in a little while."
     });
     return;
   }

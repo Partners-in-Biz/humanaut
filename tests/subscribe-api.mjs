@@ -99,7 +99,8 @@ global.fetch = async () => ({ ok: false, status: 400 });
 const failed = await call("POST", valid, "203.0.113.29");
 assert.equal(failed.statusCode, 502);
 assert.equal(failed.body.code, "send_failed");
-assert.match(failed.body.message, /stean@humanautai.com/);
+assert.match(failed.body.message, /contact form/);
+assert.equal(failed.body.message.includes("@"), false);
 assert.equal(JSON.stringify(failed.body).includes("xkeysib"), false);
 
 handler._hits.clear();

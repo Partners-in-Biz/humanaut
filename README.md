@@ -50,8 +50,8 @@ Copy `.env.example`. Set the values on the Vercel project. Do not commit real ke
 Contact notes (Resend). All three are required:
 
 - `RESEND_API_KEY`
-- `CONTACT_TO` (the public inbox, `stean@humanautai.com`)
-- `CONTACT_FROM` (an address on a domain verified in Resend)
+- `CONTACT_TO` (the studio inbox; set on Vercel, left empty in this repo)
+- `CONTACT_FROM` (an address on a domain verified in Resend; set on Vercel, left empty in this repo)
 
 Lessons list (Brevo). Both are required:
 
@@ -96,4 +96,4 @@ Add the public URL to `sitemap.xml`.
 - **Owner:** Peet Stander
 - **Founder:** Stean van Wyk
 
-Public email on the site: [stean@humanautai.com](mailto:stean@humanautai.com).
+The public way to write to the studio is the [contact form](https://humanautai.com/contact).

@@ -122,7 +122,7 @@ async function handler(req, res) {
     res.status(429).json({
       ok: false,
       code: "rate_limit",
-      message: "Too many signups from this connection. Wait a little, or email stean@humanautai.com."
+      message: "Too many signups from this connection. Wait a little, then try the contact form again."
     });
     return;
   }
@@ -151,7 +151,7 @@ async function handler(req, res) {
     res.status(502).json({
       ok: false,
       code: "send_failed",
-      message: "The signup could not be saved. Email stean@humanautai.com and we will add you by hand."
+      message: "The signup could not be saved. Use the contact form and we will add you by hand."
     });
     return;
   }

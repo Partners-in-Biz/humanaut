@@ -69,7 +69,7 @@ assert.equal(fetched, 0, "missing env must not send");
 assert.equal(handler.configured(), false);
 
 process.env.RESEND_API_KEY = "re_test_not_a_real_key";
-process.env.CONTACT_TO = "stean@humanautai.com";
+process.env.CONTACT_TO = "inbox@example.com";
 process.env.CONTACT_FROM = "Humanaut <notes@example.com>";
 assert.equal(handler.configured(), true);
 
@@ -83,7 +83,7 @@ assert.equal(ok.statusCode, 200);
 assert.equal(ok.body.ok, true);
 assert.equal(sent.url, "https://api.resend.com/emails");
 assert.equal(sent.auth, "Bearer re_test_not_a_real_key");
-assert.equal(sent.init.to[0], "stean@humanautai.com");
+assert.equal(sent.init.to[0], "inbox@example.com");
 assert.equal(sent.init.from, "Humanaut <notes@example.com>");
 assert.equal(sent.init.reply_to, "ada@example.com");
 assert.match(sent.init.text, /Calls are going unanswered/);
@@ -93,7 +93,8 @@ global.fetch = async () => ({ ok: false, status: 422 });
 const failed = await call("POST", valid, "203.0.113.7");
 assert.equal(failed.statusCode, 502);
 assert.equal(failed.body.code, "send_failed");
-assert.match(failed.body.message, /stean@humanautai.com/);
+assert.match(failed.body.message, /contact form/);
+assert.equal(failed.body.message.includes("@"), false);
 assert.equal(JSON.stringify(failed.body).includes("re_test"), false);
 
 handler._hits.clear();
