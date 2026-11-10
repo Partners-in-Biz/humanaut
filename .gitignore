@@ -1,0 +1,7 @@
+.vercel
+uploads/
+.taste-skill/inspect/
+node_modules/
+*.log
+.env
+preview/

@@ -1,0 +1,13 @@
+{
+  "name": "humanaut",
+  "private": true,
+  "scripts": {
+    "test": "node tests/contact-api.mjs && node tests/subscribe-api.mjs && node tests/lessons.mjs"
+  },
+  "dependencies": {
+    "@vercel/functions": "^3.10.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.49.1"
+  }
+}

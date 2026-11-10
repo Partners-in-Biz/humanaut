@@ -1,102 +1,60 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Blog: Humanaut AI</title>
+  <title>Blog | Humanaut AI</title>
   <meta name="description" content="Notes from Humanaut AI. New posts are listed here, newest first.">
-  <link rel="canonical" href="https://humanautai.com/blog">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Humanaut AI">
-  <meta property="og:title" content="Blog: Humanaut AI">
-  <meta property="og:description" content="Notes from Humanaut AI. New posts are listed here, newest first.">
-  <meta property="og:url" content="https://humanautai.com/blog">
-  <meta property="og:image" content="https://humanautai.com/assets/logo.png">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Blog: Humanaut AI">
-  <meta name="twitter:description" content="Notes from Humanaut AI. New posts are listed here, newest first.">
-  <meta name="twitter:image" content="https://humanautai.com/assets/logo.png">
-  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <link rel="icon" href="../assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/site.css">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="/">
-        <img src="/assets/logo.png" width="32" height="32" alt="">
-        Humanaut AI
-      </a>
-      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">☰</button>
-      <nav class="nav" id="site-nav">
-        <a href="/">Home</a>
-        <a href="/services">Services</a>
-        <a href="/process">Process</a>
-        <a href="/about">About</a>
-        <a href="/blog" aria-current="page">Blog</a>
-        <a href="/contact">Contact</a>
-        <a class="btn" data-cta="discovery" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a>
-      </nav>
+  <div class="nav-wrap">
+    <div class="pill" id="nav">
+      <a class="brand" href="../index.html"><img src="../assets/logo.png" alt="" width="36" height="36"> Humanaut</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="../index.html">Home</a>
+        <a href="../services.html">Services</a>
+        <a href="../process.html">Process</a>
+        <a href="../about.html">About</a>
+        <a href="index.html" aria-current="page">Blog</a>
+        <a href="../resources/index.html">Resources</a>
+        <a href="../contact.html">Contact</a>
+        <a class="btn" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a>
+      </div>
     </div>
-  </header>
-
+    <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
+  </div>
   <main id="main">
-    <section class="page-hero">
-      <div class="wrap">
-        <div class="watermark" aria-hidden="true">NOTE</div>
-        <p class="eyebrow">Blog · Notes</p>
-        <h1>Blog</h1>
-        <p class="lede">Short notes from the studio. New posts are listed here, newest first.</p>
-
-        <div class="blog-list" id="blog-list">
-          <article class="card blog-empty" id="blog-empty">
-            <p class="kicker">Log · Standby</p>
-            <h2>First post coming soon</h2>
-            <p>Nothing is published yet.</p>
-          </article>
-        </div>
-      </div>
+    <div class="wrap page-top">
+      <h1 class="display">Blog</h1>
+      <p class="lede">Short notes from the studio. New posts are listed here, newest first.</p>
+    </div>
+    <section class="wrap blog-list" id="blog-list" aria-label="Posts">
+      <article class="post-card" id="blog-empty" hidden>
+        <h2>First post coming soon</h2>
+        <p>Nothing is published yet.</p>
+      </article>
     </section>
-
-    <section class="wrap">
-      <div class="card cta-band">
-        <p class="eyebrow">Tel · Discovery · 30 min</p>
-        <h2>Book the launch window.</h2>
-        <p>30 minutes with Stean. You leave knowing where the signal is leaking, whether or not we build together.</p>
-        <a class="btn btn-lg" data-cta="discovery" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a>
-      </div>
+    <section class="close">
+      <h2>Book the launch window.</h2>
+      <p>30 minutes with Stean. You leave knowing where the signal is leaking, whether or not we build together.</p>
+      <a class="btn" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <div class="wrap footer-grid">
-      <div>
-        <div class="legal-name">HUMANAUT (PTY) LTD</div>
-        <p>Centurion, Gauteng · Reg 2025/605173/07</p>
-        <p>© 2026 · Elevate. Automate. Humanaut.</p>
-      </div>
-      <div>
-        <h4>Studio</h4>
-        <ul>
-          <li><a href="/services">Services</a></li>
-          <li><a href="/process">Process</a></li>
-          <li><a href="/about">About</a></li>
-          <li><a href="/blog">Blog</a></li>
-          <li><a href="/contact">Contact</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Connect</h4>
-        <ul>
-          <li><a data-cta="discovery" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a></li>
-        </ul>
-      </div>
-    </div>
-  </footer>
-  <script src="/js/site.js"></script>
-  <script src="/js/blog.js"></script>
+  <footer class="site-footer"><div class="wrap"><div class="footer-row"><a href="../index.html">Home</a><a href="../services.html">Services</a><a href="../process.html">Process</a><a href="../about.html">About</a><a href="index.html">Blog</a><a href="../resources/index.html">Resources</a><a href="../contact.html">Contact</a><a href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a><span class="socials"><a class="social" href="https://x.com/stean_wyk" target="_blank" rel="noopener" aria-label="Stean on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.6 3h3.1l-6.8 7.8L19 21h-5.2l-4.1-5.3L5.2 21H2.1l7.3-8.4L2 3h5.3l3.7 4.9L14.6 3zm-1.1 16.2h1.7L6.6 4.7H4.8l8.7 14.5z"/></svg></a><a class="social" href="https://www.linkedin.com/company/108225073/" target="_blank" rel="noopener" aria-label="Humanaut on LinkedIn"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 9H4v11h2.5V9zM5.2 3.4A1.6 1.6 0 103.6 5a1.6 1.6 0 001.6-1.6zM20 20h-2.5v-5.6c0-1.6-.6-2.6-2-2.6a2.1 2.1 0 00-2 1.5c-.1.3-.1.7-.1 1V20H11s.1-9.9 0-11h2.4v1.6a3.5 3.5 0 013.1-1.7c2.3 0 3.5 1.5 3.5 4.6V20z"/></svg></a></span><a href="../privacy.html">Privacy notice</a></div><p class="legal">HUMANAUT (PTY) LTD. Centurion, Gauteng. Reg 2025/605173/07. © <span id="year">2026</span>. Elevate. Automate. Humanaut.</p></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="../js/site.js"></script>
+  <script src="../js/blog.js"></script>
 </body>
 </html>

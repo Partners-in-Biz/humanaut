@@ -1,116 +1,58 @@
-function formatPostDate(iso) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-  if (!match) return "";
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const month = months[Number(match[2]) - 1];
-  if (!month) return "";
-  return Number(match[3]) + " " + month + " " + match[1];
-}
-
-function postUrl(url) {
-  if (typeof url !== "string") return "";
-  if (!url.startsWith("/") || url.startsWith("//") || url.includes("/_")) return "";
-  return url;
-}
-
-function publishedPosts(posts) {
-  return (Array.isArray(posts) ? posts : [])
-    .filter((post) => {
-      return post
-        && typeof post.title === "string"
-        && post.title.trim()
-        && typeof post.summary === "string"
-        && post.summary.trim()
-        && postUrl(post.url)
-        && /^\d{4}-\d{2}-\d{2}$/.test(post.date || "");
-    })
-    .sort((a, b) => b.date.localeCompare(a.date));
-}
-
-function renderPosts(posts) {
-  const list = document.getElementById("blog-list");
-  const empty = document.getElementById("blog-empty");
+(function () {
+  var list = document.getElementById("blog-list");
   if (!list) return;
+  var empty = document.getElementById("blog-empty");
+  var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-  const items = publishedPosts(posts);
-  if (!items.length) return;
-
-  if (empty) empty.remove();
-
-  items.forEach((post) => {
-    const link = document.createElement("a");
-    link.className = "card post-card";
-    link.href = postUrl(post.url);
-
-    const kicker = document.createElement("p");
-    kicker.className = "kicker";
-    const time = document.createElement("time");
-    time.dateTime = post.date;
-    time.textContent = formatPostDate(post.date);
-    kicker.append(time);
-    if (post.readTime) {
-      kicker.append(document.createTextNode(" · " + String(post.readTime).trim()));
-    }
-
-    const title = document.createElement("h2");
-    title.textContent = post.title.trim();
-
-    const summary = document.createElement("p");
-    summary.textContent = post.summary.trim();
-
-    const more = document.createElement("span");
-    more.className = "post-card-more";
-    more.textContent = "Read";
-
-    link.append(kicker, title, summary, more);
-    list.append(link);
-  });
-}
-
-async function initBlogIndex() {
-  const list = document.getElementById("blog-list");
-  if (!list) return;
-
-  try {
-    const response = await fetch("/posts/index.json", { headers: { Accept: "application/json" } });
-    if (!response.ok) return;
-    const data = await response.json();
-    renderPosts(data && data.posts);
-  } catch (err) {
-    /* Leave the empty state in place. */
+  function labelDate(iso) {
+    var parts = String(iso || "").split("-");
+    if (parts.length !== 3) return iso || "";
+    var month = months[Number(parts[1]) - 1] || "";
+    return Number(parts[2]) + " " + month + " " + parts[0];
   }
-}
 
-function initCopyButtons() {
-  document.querySelectorAll("[data-copy-target]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
-      const id = btn.getAttribute("data-copy-target");
-      const node = id ? document.getElementById(id) : null;
-      if (!node) return;
-      const raw = typeof node.innerText === "string" ? node.innerText : node.textContent;
-      const text = raw.replace(/\n$/, "");
-      const label = btn.textContent;
-      try {
-        await navigator.clipboard.writeText(text);
-        btn.textContent = "Copied";
-      } catch (err) {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        const selection = window.getSelection();
-        if (selection) {
-          selection.removeAllRanges();
-          selection.addRange(range);
-        }
-        btn.textContent = "Selected";
-      }
-      window.setTimeout(() => {
-        btn.textContent = label;
-      }, 1600);
+  function hrefFor(url) {
+    if (!url) return "#";
+    if (/^https?:\/\//.test(url)) return url;
+    var path = String(url).replace(/^\//, "");
+    if (/\.html$/.test(path)) return "/" + path;
+    return "/" + path + ".html";
+  }
+
+  fetch("/posts/index.json")
+    .then(function (response) {
+      if (!response.ok) throw new Error("missing");
+      return response.json();
+    })
+    .then(function (data) {
+      var posts = (data && data.posts ? data.posts.slice() : []).filter(function (post) {
+        return post && post.title && post.url;
+      });
+      posts.sort(function (a, b) {
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+      if (!posts.length) return;
+      if (empty) empty.remove();
+      posts.forEach(function (post, index) {
+        var card = document.createElement("a");
+        card.className = "post-card reveal";
+        card.href = hrefFor(post.url);
+        card.style.setProperty("--d", String(index % 5));
+        var time = document.createElement("p");
+        time.className = "post-meta";
+        time.textContent = labelDate(post.date) + " · " + (post.readTime || "");
+        var title = document.createElement("h2");
+        title.textContent = post.title;
+        var summary = document.createElement("p");
+        summary.textContent = post.summary || "";
+        card.appendChild(time);
+        card.appendChild(title);
+        card.appendChild(summary);
+        list.appendChild(card);
+        card.classList.add("is-in");
+      });
+    })
+    .catch(function () {
+      if (empty) empty.hidden = false;
     });
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  initBlogIndex();
-  initCopyButtons();
-});
+})();

@@ -1,0 +1,122 @@
+{
+  "lessons": [
+    {
+      "slug": "approve-words-before-image",
+      "title": "I approve the words before I ask for the image.",
+      "date": "2026-11-09",
+      "paragraphs": [
+        "I approve the words before I ask for the image.",
+        "That became a written rule for my AI team. The bot drafts, I send notes, then I decide when the copy is ready.",
+        "Save the correction. Check the next draft against it."
+      ]
+    },
+    {
+      "slug": "copy-approval-before-images",
+      "title": "We keep image generation behind copy approval.",
+      "date": "2026-11-09",
+      "paragraphs": [
+        "We keep image generation behind copy approval.",
+        "Our AI team drafts the post as plain text. We review the hook and the claim, then send back edits. Images wait until we approve the words.",
+        "That order is written into our content rules. It gives us a clear place to change a sentence before it becomes part of a graphic.",
+        "A useful rule needs a check: does the copy have approval before the image work starts?",
+        "Our free AI-team briefs are in the first comment.",
+        "Free AI-team briefs: https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4"
+      ]
+    },
+    {
+      "slug": "date-the-score",
+      "title": "Our site scored 87 on mobile in a Lighthouse lab test on 23 Oct.",
+      "date": "2026-11-10",
+      "paragraphs": [
+        "Our site scored 87 on mobile in a Lighthouse lab test on 23 Oct.",
+        "That's a dated baseline. I won't claim an improvement without a fresh test.",
+        "If you share a website score, include the date and say what was measured."
+      ]
+    },
+    {
+      "slug": "save-the-original-report",
+      "title": "Our mobile website baseline was 87 in a Lighthouse lab test on 23 Oct.",
+      "date": "2026-11-10",
+      "paragraphs": [
+        "Our mobile website baseline was 87 in a Lighthouse lab test on 23 Oct.",
+        "The same audit recorded a mobile largest contentful paint of 3.1 seconds. That measures when the largest visible page element finishes appearing during the test.",
+        "We use those numbers to record the starting point. They do not tell us how every visitor experienced the site, and they are not a current score.",
+        "Before reporting an improvement, we need a fresh test with comparable settings and its date beside it.",
+        "If you audit your own site, save the original report before changing anything. Keep lab results separate from real visitor data.",
+        "The free AI-team briefs are in the first comment if you want a starting point for assigning research and review work.",
+        "Free AI-team briefs: https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4"
+      ]
+    },
+    {
+      "slug": "outreach-after-contact",
+      "title": "I want an outreach report to show what happened after contact.",
+      "date": "2026-11-11",
+      "paragraphs": [
+        "I want an outreach report to show what happened after contact.",
+        "Messages sent. Connections accepted. Replies. Calls booked.",
+        "Keep the stages separate. If replies aren't measured, write \"unknown\". I won't call an activity count a sales result."
+      ]
+    },
+    {
+      "slug": "separate-the-outreach-stages",
+      "title": "An outreach count leaves a business question unanswered: what happened after contact?",
+      "date": "2026-11-11",
+      "paragraphs": [
+        "An outreach count leaves a business question unanswered: what happened after contact?",
+        "For an AI-assisted outreach report, we want separate fields for messages sent, connections accepted where relevant, replies and calls booked.",
+        "Record the first-contact date too. Someone contacted yesterday has had a different amount of time to respond than someone contacted last month.",
+        "When a stage is unmeasured, label it unknown. Keep a measured zero as zero.",
+        "This is the reporting standard we want to apply. We are not presenting conversion results here. AI can help prepare the report; we still need to check the records behind it.",
+        "Free briefs for assigning AI work are in the first comment.",
+        "Free AI-team briefs: https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4"
+      ]
+    },
+    {
+      "slug": "check-the-short-on-a-phone",
+      "title": "Before I approve an AI-made short, I'd check it on my phone.",
+      "date": "2026-11-12",
+      "paragraphs": [
+        "Before I approve an AI-made short, I'd check it on my phone.",
+        "Does each image match the spoken line? Can I read the captions with the sound off?",
+        "Give the bot that review list before it makes the next version."
+      ]
+    },
+    {
+      "slug": "review-the-video-before-sharing",
+      "title": "A video brief needs a review step before approval.",
+      "date": "2026-11-12",
+      "paragraphs": [
+        "A video brief needs a review step before approval.",
+        "For a short made with AI, we would ask for each spoken line beside the planned image. That makes it possible to check whether the picture supports what is being said before the video is assembled.",
+        "Then watch the export on a phone. Check whether the captions are readable with the sound off and whether the platform's buttons cover any text.",
+        "If a correction comes back, add it to the next brief and check for it again.",
+        "This is a practical review checklist. We have no watch-time, follower or other video performance result to share here.",
+        "Free AI-team briefs are in the first comment.",
+        "Free AI-team briefs: https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4"
+      ]
+    },
+    {
+      "slug": "no-unverified-promise",
+      "title": "I won't promise a 10x result I can't verify.",
+      "date": "2026-11-13",
+      "paragraphs": [
+        "I won't promise a 10x result I can't verify.",
+        "My AI team drafts. I review, send notes and decide what goes out.",
+        "If you want to try that setup, the briefs are free:\nhttps://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4"
+      ]
+    },
+    {
+      "slug": "evidence-before-a-promise",
+      "title": "We won't attach a 10x promise to an AI-team brief.",
+      "date": "2026-11-13",
+      "paragraphs": [
+        "We won't attach a 10x promise to an AI-team brief.",
+        "A draft, an approved post and a customer enquiry are different results. Each needs its own evidence before we report it.",
+        "We use AI for research and drafts. We set the direction, review the work and decide what can go out. Written corrections help define what to check on the next draft; they still need to be checked.",
+        "If you want to try assigning one job to AI, our briefs are free. Choose a job you can review, and write down what a usable result would look like.",
+        "The briefs and our write-up are in the first comment.",
+        "Free AI-team briefs: https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4\nHow we run the team: https://humanautai.com/blog/build-your-ai-team"
+      ]
+    }
+  ]
+}
