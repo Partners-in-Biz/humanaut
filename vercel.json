@@ -3,20 +3,12 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/",
+      "source": "/:path*",
       "has": [
         { "type": "host", "value": "www\\.humanautai\\.com" }
       ],
-      "destination": "https://humanautai.com/",
-      "permanent": true
-    },
-    {
-      "source": "/:path+",
-      "has": [
-        { "type": "host", "value": "www\\.humanautai\\.com" }
-      ],
-      "destination": "https://humanautai.com/:path+",
-      "permanent": true
+      "destination": "https://humanautai.com/:path*",
+      "statusCode": 301
     }
   ],
   "headers": [
