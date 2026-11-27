@@ -1,0 +1,13 @@
+.git
+.github
+.paperclip
+.assetsignore
+api
+src
+tests
+node_modules
+package.json
+package-lock.json
+wrangler.jsonc
+vercel.json
+README.md
