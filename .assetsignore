@@ -11,3 +11,14 @@ package-lock.json
 wrangler.jsonc
 vercel.json
 README.md
+.env.example
+.gitignore
+.vercelignore
+.vercel
+.agents
+.codex
+.taste-skill
+.wrangler
+.paperclip-repositories
+uploads
+preview

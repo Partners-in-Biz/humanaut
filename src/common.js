@@ -14,8 +14,9 @@ export function json(status, body, headers) {
   });
 }
 
+// cf-connecting-ip is set by Cloudflare; x-forwarded-for is client-controlled there.
 export function clientIp(request) {
-  const raw = request.headers.get("x-forwarded-for") || request.headers.get("cf-connecting-ip") || "unknown";
+  const raw = request.headers.get("cf-connecting-ip") || request.headers.get("x-forwarded-for") || "unknown";
   return String(raw).split(",")[0].trim() || "unknown";
 }
 

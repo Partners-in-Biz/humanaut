@@ -30,6 +30,10 @@ export async function route(request, env) {
     const clean = url.pathname.replace(/\/index\.html$/, "/").replace(/\.html$/, "");
     return withHeaders(new Response(null, { status: 308, headers: { Location: (clean || "/") + url.search } }));
   }
+  // trailingSlash: false: Vercel answers 308 here (Workers assets would use 307).
+  if (url.pathname.length > 1 && url.pathname.endsWith("/") && (request.method === "GET" || request.method === "HEAD")) {
+    return withHeaders(new Response(null, { status: 308, headers: { Location: url.pathname.replace(/\/+$/, "") + url.search } }));
+  }
   return withHeaders(await env.ASSETS.fetch(request));
 }
 

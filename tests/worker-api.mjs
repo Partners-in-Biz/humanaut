@@ -11,7 +11,7 @@ const env = { ASSETS }; // no secrets: both forms must answer 503
 function post(path, body, ip) {
   return worker.fetch(new Request("https://humanautai.com" + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-forwarded-for": ip },
+    headers: { "Content-Type": "application/json", "cf-connecting-ip": ip, "x-forwarded-for": ip },
     body: JSON.stringify(body)
   }), env);
 }
@@ -56,7 +56,57 @@ assert.equal(r.headers.get("Content-Security-Policy"), "frame-ancestors 'none'")
 r = await worker.fetch(new Request("https://www.humanautai.com/about?x=1"), env);
 assert.equal(r.status, 301);
 assert.equal(r.headers.get("location"), "https://humanautai.com/about?x=1");
-console.log("worker-api ok");
 r = await worker.fetch(new Request("https://humanautai.com/about.html"), env);
 assert.equal(r.status, 308);
 assert.equal(r.headers.get("location"), "/about");
+r = await worker.fetch(new Request("https://humanautai.com/about/?a=1"), env);
+assert.equal(r.status, 308);
+assert.equal(r.headers.get("location"), "/about?a=1");
+
+// spoofed x-forwarded-for must not buy a fresh rate-limit bucket
+contactHits.clear();
+for (let i = 0; i < 6; i++) {
+  r = await worker.fetch(new Request("https://humanautai.com/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "cf-connecting-ip": "7.7.7.7", "x-forwarded-for": "spoof-" + i },
+    body: "{}"
+  }), env);
+}
+assert.equal(r.status, 429);
+
+// configured env, fetch stubbed (no real send)
+const calls = [];
+function stub(status, payload) {
+  globalThis.fetch = async (url, init) => { calls.push({ url, init }); return new Response(JSON.stringify(payload || {}), { status }); };
+}
+const cEnv = { ASSETS, RESEND_API_KEY: "k", CONTACT_TO: "to@example.invalid", CONTACT_FROM: "from@example.invalid" };
+const good = { name: "A", email: "a@example.com", message: "hello" };
+const send = (path, body, e, ip) => worker.fetch(new Request("https://humanautai.com" + path, {
+  method: "POST", headers: { "Content-Type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify(body)
+}), e);
+contactHits.clear(); subHits.clear();
+stub(200);
+r = await send("/api/contact", good, cEnv, "3.3.3.1");
+assert.equal(r.status, 200);
+assert.deepEqual(await r.json(), { ok: true });
+assert.equal(calls[0].url, "https://api.resend.com/emails");
+stub(500);
+r = await send("/api/contact", good, cEnv, "3.3.3.2");
+assert.equal(r.status, 502);
+assert.equal((await r.json()).code, "send_failed");
+
+const sEnv = { ASSETS, BREVO_API_KEY: "k", BREVO_LIST_ID: "3" };
+stub(201);
+calls.length = 0;
+r = await send("/api/subscribe", { email: "a@example.com" }, sEnv, "4.4.4.1");
+assert.deepEqual(await r.json(), { ok: true });
+assert.equal(calls[0].url, "https://api.brevo.com/v3/contacts");
+stub(201);
+calls.length = 0;
+r = await send("/api/subscribe", { email: "a@example.com" }, Object.assign({ BREVO_DOI_TEMPLATE_ID: "9" }, sEnv), "4.4.4.2");
+assert.deepEqual(await r.json(), { ok: true, mode: "doi" });
+assert.equal(calls[0].url, "https://api.brevo.com/v3/contacts/doubleOptinConfirmation");
+stub(500, { code: "other" });
+r = await send("/api/subscribe", { email: "a@example.com" }, sEnv, "4.4.4.3");
+assert.equal(r.status, 502);
+console.log("worker-api ok");
