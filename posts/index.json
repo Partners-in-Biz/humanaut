@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "title": "What our AI team does alone, and what waits for a yes",
+      "date": "2026-12-01",
+      "summary": "Our AI team researches and drafts on its own. Sending, posting, spending, booking and going live wait for a person. Here is where we draw the line.",
+      "readTime": "5 min read",
+      "url": "/blog/what-our-ai-team-does-alone"
+    },
+    {
       "title": "Can ChatGPT and Google's AI read your website? We checked ours first",
       "date": "2026-11-24",
       "summary": "We audited our own website for AI search and found 4 gaps. What they were, what we fix first, and a 5-step check you can run on your phone.",
