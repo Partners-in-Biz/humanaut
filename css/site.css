@@ -902,6 +902,7 @@ h3 { font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.15; }
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1rem;
+  padding-top: 1.75rem;
   padding-bottom: 1rem;
 }
 

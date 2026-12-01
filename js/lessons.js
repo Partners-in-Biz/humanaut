@@ -66,10 +66,11 @@
       return;
     }
     if (empty) empty.remove();
+    var cards = [];
     lessons.forEach(function (item, index) {
       var card = document.createElement("a");
-      card.className = "post-card reveal is-in";
-      card.href = "lesson.html?slug=" + encodeURIComponent(item.slug);
+      card.className = "post-card reveal";
+      card.href = "/resources/lesson?slug=" + encodeURIComponent(item.slug);
       card.style.setProperty("--d", String(index % 5));
       var time = document.createElement("p");
       time.className = "post-meta";
@@ -82,7 +83,34 @@
       card.appendChild(title);
       card.appendChild(summary);
       list.appendChild(card);
+      cards.push(card);
     });
+    revealCards(cards);
+  }
+
+  function revealCards(cards) {
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || typeof IntersectionObserver !== "function") {
+      cards.forEach(function (card) { card.classList.add("is-in"); });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-in");
+        seen.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.15 });
+    cards.forEach(function (card) {
+      if (onScreen(card)) card.classList.add("is-in");
+      else seen.observe(card);
+    });
+  }
+
+  function onScreen(card) {
+    var box = card.getBoundingClientRect();
+    var view = window.innerHeight || document.documentElement.clientHeight || 0;
+    return box.width > 0 && box.bottom > 0 && box.top < view;
   }
 
   function renderLesson(lessons) {
