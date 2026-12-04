@@ -71,7 +71,7 @@
       <div class="page-top">
         <p class="kicker">Draft</p>
         <h1 class="display">Free site<br>check</h1>
-        <p class="lede">A free website check. Paste a link and your email to see a sample report.</p>
+        <p class="lede">Paste your website link and email. We check speed, mobile, search basics and AI readiness, and show you what to fix first.</p>
       </div>
       <div class="contact-visual" aria-hidden="true">
         <div class="about-glow"><span class="about-glow-pulse"></span></div>
@@ -104,6 +104,7 @@
         <p><strong>Search basics</strong> Placeholder. Titles and links are not read in this draft.</p>
         <p><strong>AI readiness</strong> Placeholder. AI tools are not tested in this draft.</p>
       </div>
+      <p>Want help fixing what we found? Book a free 30-minute call and we'll walk you through it.</p>
       <a class="btn" href="https://calendly.com/stean-humanautai/30min" target="_blank" rel="noopener">Book a discovery call</a>
     </section>
   </main>
@@ -149,7 +150,7 @@
           report.hidden = true;
           if (error) {
             error.hidden = false;
-            error.textContent = "Add a full website address, a real email, and tick the consent box.";
+            error.textContent = "Add your full website address (starting with https://), your email, and tick the box.";
           }
           var first = !siteOk ? website : !mailOk ? email : consent;
           if (first) first.focus();
