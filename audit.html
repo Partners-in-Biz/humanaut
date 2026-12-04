@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free site check | Humanaut AI</title>
+  <meta name="description" content="A free website check from Humanaut. This draft shows a sample report only.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <style>
+    .fields label.check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .fields label.check input {
+      width: 1.25rem;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      min-height: 1.25rem;
+      margin-top: 0.2rem;
+      padding: 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .fields label.check a { color: var(--accent); }
+    .report {
+      display: grid;
+      gap: 1.15rem;
+      padding: 0.25rem 0 4rem;
+    }
+    .report[hidden] { display: none; }
+    .report > p { max-width: 62ch; font-size: 1.0625rem; line-height: 1.55; }
+    .report .facts { grid-template-columns: 1fr; padding-top: 0; }
+    .report .btn { justify-self: start; }
+    @media (min-width: 700px) {
+      .report .facts { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="nav-wrap">
+    <div class="pill" id="nav">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Humanaut astronaut mark" width="36" height="36"> Humanaut</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="process.html">Process</a>
+        <a href="about.html">About</a>
+        <a href="blog/index.html">Blog</a>
+        <a href="resources/index.html">Resources</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
+  </div>
+  <main id="main">
+    <div class="wrap contact-top">
+      <div class="page-top">
+        <p class="kicker">Draft</p>
+        <h1 class="display">Free site<br>check</h1>
+        <p class="lede">A free website check. Paste a link and your email to see a sample report.</p>
+      </div>
+      <div class="contact-visual" aria-hidden="true">
+        <div class="about-glow"><span class="about-glow-pulse"></span></div>
+        <div class="about-drift">
+          <img class="about-mark" src="assets/hero/hero-960.webp" alt="" width="960" height="540">
+        </div>
+      </div>
+    </div>
+    <section class="wrap note" id="check">
+      <h2>Start the check</h2>
+      <form id="audit" novalidate onsubmit="return false">
+        <div class="fields">
+          <label>Website URL <input name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com" required maxlength="300"></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+          <label class="check consent">
+            <input name="consent" type="checkbox" required>
+            <span>I agree that Humanaut may email me my report and occasional lessons. Unsubscribe any time. <a href="/privacy">Privacy notice</a>.</span>
+          </label>
+        </div>
+        <p class="form-error" id="audit-error" hidden role="alert"></p>
+        <button class="btn" type="submit">Check this website</button>
+      </form>
+    </section>
+    <section class="wrap report" id="report" hidden aria-live="polite">
+      <h2 class="section-title">Your report</h2>
+      <p>Sample report layout. Real checks coming soon.</p>
+      <div class="facts">
+        <p><strong>Speed</strong> Placeholder. Load time is not measured in this draft.</p>
+        <p><strong>Mobile</strong> Placeholder. The phone layout is not checked in this draft.</p>
+        <p><strong>Search basics</strong> Placeholder. Titles and links are not read in this draft.</p>
+        <p><strong>AI readiness</strong> Placeholder. AI tools are not tested in this draft.</p>
+      </div>
+      <a class="btn" href="https://calendly.com/stean-humanautai/30min" target="_blank" rel="noopener">Book a discovery call</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><div class="footer-row"><a href="index.html">Home</a><a href="services.html">Services</a><a href="process.html">Process</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="resources/index.html">Resources</a><a href="contact.html">Contact</a><span class="socials"><a class="social" href="https://x.com/stean_wyk" target="_blank" rel="noopener" aria-label="Stean on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.6 3h3.1l-6.8 7.8L19 21h-5.2l-4.1-5.3L5.2 21H2.1l7.3-8.4L2 3h5.3l3.7 4.9L14.6 3zm-1.1 16.2h1.7L6.6 4.7H4.8l8.7 14.5z"/></svg></a><a class="social" href="https://www.linkedin.com/company/108225073/" target="_blank" rel="noopener" aria-label="Humanaut on LinkedIn"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 9H4v11h2.5V9zM5.2 3.4A1.6 1.6 0 103.6 5a1.6 1.6 0 001.6-1.6zM20 20h-2.5v-5.6c0-1.6-.6-2.6-2-2.6a2.1 2.1 0 00-2 1.5c-.1.3-.1.7-.1 1V20H11s.1-9.9 0-11h2.4v1.6a3.5 3.5 0 013.1-1.7c2.3 0 3.5 1.5 3.5 4.6V20z"/></svg></a></span><a href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a><a href="privacy.html">Privacy notice</a></div><p class="legal">HUMANAUT (PTY) LTD. Centurion, Gauteng. Reg 2025/605173/07. © <span id="year">2026</span>. Elevate. Automate. Humanaut.</p></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById("audit");
+      var report = document.getElementById("report");
+      var error = document.getElementById("audit-error");
+      if (!form || !report) return;
+      var website = form.querySelector("[name='website']");
+      var email = form.querySelector("[name='email']");
+      var consent = form.querySelector("[name='consent']");
+
+      function emailOk(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      }
+
+      function urlOk(value) {
+        try {
+          var parsed = new URL(value);
+          return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch (err) {
+          return false;
+        }
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var site = website ? website.value.trim() : "";
+        var mail = email ? email.value.trim() : "";
+        var agreed = !!(consent && consent.checked);
+        var siteOk = urlOk(site);
+        var mailOk = emailOk(mail);
+        if (website) website.setAttribute("aria-invalid", siteOk ? "false" : "true");
+        if (email) email.setAttribute("aria-invalid", mailOk ? "false" : "true");
+        if (consent) consent.setAttribute("aria-invalid", agreed ? "false" : "true");
+        if (!siteOk || !mailOk || !agreed) {
+          report.hidden = true;
+          if (error) {
+            error.hidden = false;
+            error.textContent = "Add a full website address, a real email, and tick the consent box.";
+          }
+          var first = !siteOk ? website : !mailOk ? email : consent;
+          if (first) first.focus();
+          return;
+        }
+        if (error) error.hidden = true;
+        report.hidden = false;
+        report.querySelectorAll(".reveal, .is-masked").forEach(function (el) {
+          el.classList.add("is-in");
+        });
+        var heading = report.querySelector("h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        }
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        report.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      });
+    })();
+  </script>
+</body>
+</html>
