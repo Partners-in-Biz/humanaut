@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free site check | Humanaut AI</title>
+  <meta name="description" content="A free website check from Humanaut. Paste a public link for a short lite report.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/logo.png" type="image/png">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <style>
+    .fields label.check {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .fields label.check input {
+      width: 1.25rem;
+      min-width: 1.25rem;
+      height: 1.25rem;
+      min-height: 1.25rem;
+      margin-top: 0.2rem;
+      padding: 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+    .fields label.check a { color: var(--accent); }
+    .report {
+      display: grid;
+      gap: 1.15rem;
+      padding: 0.25rem 0 4rem;
+    }
+    .report[hidden] { display: none; }
+    .report > p, .report li { max-width: 62ch; font-size: 1.0625rem; line-height: 1.55; }
+    .report .btn { justify-self: start; }
+    .report h3 { font-size: 1.5rem; }
+    .lights { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+    .light {
+      background: var(--ground-2);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      border-left: 4px solid var(--line);
+      display: grid;
+      gap: 0.25rem;
+    }
+    .light strong, .light .state, .light span { font-size: 1.0625rem; }
+    .light .state { font-family: var(--mono); letter-spacing: 0.02em; }
+    .light-pass { border-left-color: #7dffa1; }
+    .light-warn { border-left-color: #ffd27d; }
+    .light-fail { border-left-color: #ff8d8d; }
+    .light-not_checked { border-left-color: var(--line); }
+    #audit-fixes ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.65rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="nav-wrap">
+    <div class="pill" id="nav">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt="Humanaut astronaut mark" width="36" height="36"> Humanaut</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+      <div class="links" id="links">
+        <a href="index.html">Home</a>
+        <a href="services.html">Services</a>
+        <a href="process.html">Process</a>
+        <a href="about.html">About</a>
+        <a href="blog/index.html">Blog</a>
+        <a href="resources/index.html">Resources</a>
+        <a href="contact.html">Contact</a>
+        <a class="btn" href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a>
+      </div>
+    </div>
+    <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
+  </div>
+  <main id="main">
+    <div class="wrap contact-top">
+      <div class="page-top">
+        <h1 class="display">Free site<br>check</h1>
+        <p class="lede">Paste your website link and email. We check speed, mobile, search basics and AI readiness, and show you what to fix first.</p>
+      </div>
+      <div class="contact-visual" aria-hidden="true">
+        <div class="about-glow"><span class="about-glow-pulse"></span></div>
+        <div class="about-drift">
+          <img class="about-mark" src="assets/hero/hero-960.webp" alt="" width="960" height="540">
+        </div>
+      </div>
+    </div>
+    <section class="wrap note" id="check">
+      <h2>Start the check</h2>
+      <form id="audit" novalidate onsubmit="return false">
+        <div class="fields">
+          <label>Website URL <input name="website" type="url" inputmode="url" autocomplete="url" placeholder="https://example.com" required maxlength="300"></label>
+          <label>Email <input name="email" type="email" autocomplete="email" required maxlength="200"></label>
+          <label class="check consent">
+            <input name="consent" type="checkbox" required>
+            <span>I agree that Humanaut may email me my report and occasional lessons. Unsubscribe any time. <a href="/privacy">Privacy notice</a>.</span>
+          </label>
+        </div>
+        <p class="form-error" id="audit-error" hidden role="alert"></p>
+        <button class="btn" type="submit">Check this website</button>
+      </form>
+    </section>
+    <section class="wrap report" id="report" hidden aria-live="polite">
+      <h2 class="section-title">Your report</h2>
+      <p id="audit-notice" hidden></p>
+      <ul class="lights" id="audit-lights"></ul>
+      <h3>What to fix first</h3>
+      <div id="audit-fixes"></div>
+      <p id="audit-signal" hidden></p>
+      <p>This is an automated lite scan of public pages, not a full Humanaut website audit. Unmeasured items are marked not checked.</p>
+      <p>Want help fixing what we found? Book a free 30-minute call and we'll walk you through it.</p>
+      <a class="btn" href="https://calendly.com/stean-humanautai/30min" target="_blank" rel="noopener">Book a discovery call</a>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><div class="footer-row"><a href="index.html">Home</a><a href="services.html">Services</a><a href="process.html">Process</a><a href="about.html">About</a><a href="blog/index.html">Blog</a><a href="resources/index.html">Resources</a><a href="contact.html">Contact</a><span class="socials"><a class="social" href="https://x.com/stean_wyk" target="_blank" rel="noopener" aria-label="Stean on X"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.6 3h3.1l-6.8 7.8L19 21h-5.2l-4.1-5.3L5.2 21H2.1l7.3-8.4L2 3h5.3l3.7 4.9L14.6 3zm-1.1 16.2h1.7L6.6 4.7H4.8l8.7 14.5z"/></svg></a><a class="social" href="https://www.linkedin.com/company/108225073/" target="_blank" rel="noopener" aria-label="Humanaut on LinkedIn"><svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.5 9H4v11h2.5V9zM5.2 3.4A1.6 1.6 0 103.6 5a1.6 1.6 0 001.6-1.6zM20 20h-2.5v-5.6c0-1.6-.6-2.6-2-2.6a2.1 2.1 0 00-2 1.5c-.1.3-.1.7-.1 1V20H11s.1-9.9 0-11h2.4v1.6a3.5 3.5 0 013.1-1.7c2.3 0 3.5 1.5 3.5 4.6V20z"/></svg></a></span><a href="https://calendly.com/stean-humanautai/30min">Book a discovery call</a><a href="privacy.html">Privacy notice</a></div><p class="legal">HUMANAUT (PTY) LTD. Centurion, Gauteng. Reg 2025/605173/07. © <span id="year">2026</span>. Elevate. Automate. Humanaut.</p></div></footer>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    (function () {
+      var form = document.getElementById("audit");
+      var report = document.getElementById("report");
+      var error = document.getElementById("audit-error");
+      if (!form || !report) return;
+      var website = form.querySelector("[name='website']");
+      var email = form.querySelector("[name='email']");
+      var consent = form.querySelector("[name='consent']");
+      var button = form.querySelector("[type='submit']");
+      var buttonLabel = button ? button.textContent : "Check this website";
+      var lights = document.getElementById("audit-lights");
+      var fixes = document.getElementById("audit-fixes");
+      var signal = document.getElementById("audit-signal");
+      var notice = document.getElementById("audit-notice");
+      var STATUSES = { pass: "Pass", warn: "Warn", fail: "Fail", not_checked: "Not checked" };
+
+      function emailOk(value) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      }
+
+      function urlOk(value) {
+        try {
+          var parsed = new URL(value);
+          return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function showError(message) {
+        report.hidden = true;
+        if (error) {
+          error.hidden = false;
+          error.textContent = message;
+        }
+      }
+
+      function postJson(url, payload) {
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          return response.json().then(function (body) {
+            return { status: response.status, body: body || {} };
+          }).catch(function () {
+            return { status: response.status, body: {} };
+          });
+        });
+      }
+
+      function render(body) {
+        if (notice) {
+          notice.hidden = !body.notice;
+          notice.textContent = body.notice || "";
+        }
+        if (lights) {
+          lights.textContent = "";
+          (body.checks || []).forEach(function (check) {
+            var status = STATUSES[check.status] ? check.status : "not_checked";
+            var item = document.createElement("li");
+            item.className = "light light-" + status;
+            var name = document.createElement("strong");
+            name.textContent = check.label || "Check";
+            var state = document.createElement("span");
+            state.className = "state";
+            state.textContent = STATUSES[status];
+            var line = document.createElement("span");
+            line.textContent = check.line || "";
+            item.appendChild(name);
+            item.appendChild(state);
+            item.appendChild(line);
+            lights.appendChild(item);
+          });
+        }
+        if (fixes) {
+          fixes.textContent = "";
+          var list = document.createElement(body.fixes && body.fixes.length ? "ol" : "p");
+          if (body.fixes && body.fixes.length) {
+            body.fixes.forEach(function (fix) {
+              var item = document.createElement("li");
+              var title = document.createElement("strong");
+              title.textContent = fix.label || "Check";
+              item.appendChild(title);
+              item.appendChild(document.createTextNode(" " + (fix.line || "")));
+              list.appendChild(item);
+            });
+          } else {
+            list.textContent = body.fixesLine || "The lite checks found no issues in scope.";
+          }
+          fixes.appendChild(list);
+        }
+        if (signal) {
+          signal.hidden = !body.signal;
+          signal.textContent = body.signal || "";
+        }
+        report.hidden = false;
+        var heading = report.querySelector("h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        }
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        report.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var site = website ? website.value.trim() : "";
+        var mail = email ? email.value.trim() : "";
+        var agreed = !!(consent && consent.checked);
+        var siteOk = urlOk(site);
+        var mailOk = emailOk(mail);
+        if (website) website.setAttribute("aria-invalid", siteOk ? "false" : "true");
+        if (email) email.setAttribute("aria-invalid", mailOk ? "false" : "true");
+        if (consent) consent.setAttribute("aria-invalid", agreed ? "false" : "true");
+        if (!siteOk || !mailOk || !agreed) {
+          showError("Add your full website address (starting with https://), your email, and tick the box.");
+          var first = !siteOk ? website : !mailOk ? email : consent;
+          if (first) first.focus();
+          return;
+        }
+        if (error) error.hidden = true;
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Checking";
+        }
+        postJson("/api/subscribe", { email: mail, source: "audit" }).then(function (saved) {
+          if (!saved.body || !saved.body.ok) {
+            if (saved.status === 429) {
+              showError("Too many attempts from this connection. Please try again later.");
+              return;
+            }
+            showError("We could not save your email, so the report stays hidden. Please try again.");
+            return;
+          }
+          return postJson("/api/audit-scan", { url: site, email: mail, consent: true }).then(function (result) {
+            if (result.status === 429) {
+              showError((result.body && result.body.message) || "Too many checks from this connection. Please try again later.");
+              return;
+            }
+            if (!result.body || !result.body.ok || !result.body.checks) {
+              showError((result.body && result.body.message) || "The check did not finish. Please try again.");
+              return;
+            }
+            if (error) error.hidden = true;
+            render(result.body);
+          });
+        }).catch(function () {
+          showError("The check did not finish. Please try again.");
+        }).then(function () {
+          if (button) {
+            button.disabled = false;
+            button.textContent = buttonLabel;
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
