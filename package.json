@@ -2,7 +2,7 @@
   "name": "humanaut",
   "private": true,
   "scripts": {
-    "test": "node tests/contact-api.mjs && node tests/subscribe-api.mjs && node tests/lessons.mjs"
+    "test": "node tests/contact-api.mjs && node tests/subscribe-api.mjs && node tests/lessons.mjs && node tests/audit-scan.mjs"
   },
   "dependencies": {
     "@vercel/functions": "^3.10.4"

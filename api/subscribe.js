@@ -4,6 +4,17 @@ const hits = new Map();
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const LIST_ID = /^\d+$/;
+const SOURCE_IDS = { audit: 1, calendly: 2, resources: 3 };
+
+function readSource(body) {
+  if (!body || !Object.prototype.hasOwnProperty.call(body, "source")) return {};
+  if (body.source == null || String(body.source).trim() === "") return {};
+  const key = String(body.source).trim().toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(SOURCE_IDS, key)) {
+    return { error: "That signup source is not one of the allowed values." };
+  }
+  return { id: SOURCE_IDS[key] };
+}
 
 function clean(value, max) {
   return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -14,12 +25,15 @@ function validateSignup(input) {
   const honeypot = String(body.company_website || "").trim();
   const firstName = clean(body.first_name, 100);
   const email = clean(body.email, 200);
+  const source = readSource(body);
   const errors = [];
   if (!email || !EMAIL.test(email)) errors.push("Add a real email address.");
+  if (source.error) errors.push(source.error);
   return {
     honeypot: honeypot.length > 0,
     firstName,
     email,
+    sourceId: source.id || null,
     errors
   };
 }
@@ -121,6 +135,7 @@ async function brevoPayload(response) {
 async function addContact(fields) {
   const attributes = {};
   if (fields.firstName) attributes.FIRSTNAME = fields.firstName;
+  if (fields.sourceId) attributes.SOURCE = fields.sourceId;
   const templateId = doiTemplateId();
   const doi = typeof templateId === "number";
   const body = doi
@@ -136,7 +151,7 @@ async function addContact(fields) {
         listIds: [Number(process.env.BREVO_LIST_ID)],
         updateEnabled: true
       };
-  if (doi && fields.firstName) body.attributes = attributes;
+  if (doi && (fields.firstName || fields.sourceId)) body.attributes = attributes;
   const response = await fetch(
     doi ? "https://api.brevo.com/v3/contacts/doubleOptinConfirmation" : "https://api.brevo.com/v3/contacts",
     {
@@ -213,4 +228,5 @@ module.exports = handler;
 module.exports.validateSignup = validateSignup;
 module.exports.allowRequest = allowRequest;
 module.exports.configured = configured;
+module.exports.SOURCE_IDS = SOURCE_IDS;
 module.exports._hits = hits;

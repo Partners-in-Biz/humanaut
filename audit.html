@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Free site check | Humanaut AI</title>
-  <meta name="description" content="A free website check from Humanaut. This draft shows a sample report only.">
+  <meta name="description" content="A free website check from Humanaut. Paste a public link for a short lite report.">
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://api.fontshare.com">
@@ -39,12 +39,25 @@
       padding: 0.25rem 0 4rem;
     }
     .report[hidden] { display: none; }
-    .report > p { max-width: 62ch; font-size: 1.0625rem; line-height: 1.55; }
-    .report .facts { grid-template-columns: 1fr; padding-top: 0; }
+    .report > p, .report li { max-width: 62ch; font-size: 1.0625rem; line-height: 1.55; }
     .report .btn { justify-self: start; }
-    @media (min-width: 700px) {
-      .report .facts { grid-template-columns: 1fr 1fr; }
+    .report h3 { font-size: 1.5rem; }
+    .lights { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+    .light {
+      background: var(--ground-2);
+      border-radius: 16px;
+      padding: 0.9rem 1rem;
+      border-left: 4px solid var(--line);
+      display: grid;
+      gap: 0.25rem;
     }
+    .light strong, .light .state, .light span { font-size: 1.0625rem; }
+    .light .state { font-family: var(--mono); letter-spacing: 0.02em; }
+    .light-pass { border-left-color: #7dffa1; }
+    .light-warn { border-left-color: #ffd27d; }
+    .light-fail { border-left-color: #ff8d8d; }
+    .light-not_checked { border-left-color: var(--line); }
+    #audit-fixes ol { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.65rem; }
   </style>
 </head>
 <body>
@@ -69,7 +82,6 @@
   <main id="main">
     <div class="wrap contact-top">
       <div class="page-top">
-        <p class="kicker">Draft</p>
         <h1 class="display">Free site<br>check</h1>
         <p class="lede">Paste your website link and email. We check speed, mobile, search basics and AI readiness, and show you what to fix first.</p>
       </div>
@@ -97,13 +109,12 @@
     </section>
     <section class="wrap report" id="report" hidden aria-live="polite">
       <h2 class="section-title">Your report</h2>
-      <p>Sample report layout. Real checks coming soon.</p>
-      <div class="facts">
-        <p><strong>Speed</strong> Placeholder. Load time is not measured in this draft.</p>
-        <p><strong>Mobile</strong> Placeholder. The phone layout is not checked in this draft.</p>
-        <p><strong>Search basics</strong> Placeholder. Titles and links are not read in this draft.</p>
-        <p><strong>AI readiness</strong> Placeholder. AI tools are not tested in this draft.</p>
-      </div>
+      <p id="audit-notice" hidden></p>
+      <ul class="lights" id="audit-lights"></ul>
+      <h3>What to fix first</h3>
+      <div id="audit-fixes"></div>
+      <p id="audit-signal" hidden></p>
+      <p>This is an automated lite scan of public pages, not a full Humanaut website audit. Unmeasured items are marked not checked.</p>
       <p>Want help fixing what we found? Book a free 30-minute call and we'll walk you through it.</p>
       <a class="btn" href="https://calendly.com/stean-humanautai/30min" target="_blank" rel="noopener">Book a discovery call</a>
     </section>
@@ -122,6 +133,13 @@
       var website = form.querySelector("[name='website']");
       var email = form.querySelector("[name='email']");
       var consent = form.querySelector("[name='consent']");
+      var button = form.querySelector("[type='submit']");
+      var buttonLabel = button ? button.textContent : "Check this website";
+      var lights = document.getElementById("audit-lights");
+      var fixes = document.getElementById("audit-fixes");
+      var signal = document.getElementById("audit-signal");
+      var notice = document.getElementById("audit-notice");
+      var STATUSES = { pass: "Pass", warn: "Warn", fail: "Fail", not_checked: "Not checked" };
 
       function emailOk(value) {
         return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -136,6 +154,83 @@
         }
       }
 
+      function showError(message) {
+        report.hidden = true;
+        if (error) {
+          error.hidden = false;
+          error.textContent = message;
+        }
+      }
+
+      function postJson(url, payload) {
+        return fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        }).then(function (response) {
+          return response.json().then(function (body) {
+            return { status: response.status, body: body || {} };
+          }).catch(function () {
+            return { status: response.status, body: {} };
+          });
+        });
+      }
+
+      function render(body) {
+        if (notice) {
+          notice.hidden = !body.notice;
+          notice.textContent = body.notice || "";
+        }
+        if (lights) {
+          lights.textContent = "";
+          (body.checks || []).forEach(function (check) {
+            var status = STATUSES[check.status] ? check.status : "not_checked";
+            var item = document.createElement("li");
+            item.className = "light light-" + status;
+            var name = document.createElement("strong");
+            name.textContent = check.label || "Check";
+            var state = document.createElement("span");
+            state.className = "state";
+            state.textContent = STATUSES[status];
+            var line = document.createElement("span");
+            line.textContent = check.line || "";
+            item.appendChild(name);
+            item.appendChild(state);
+            item.appendChild(line);
+            lights.appendChild(item);
+          });
+        }
+        if (fixes) {
+          fixes.textContent = "";
+          var list = document.createElement(body.fixes && body.fixes.length ? "ol" : "p");
+          if (body.fixes && body.fixes.length) {
+            body.fixes.forEach(function (fix) {
+              var item = document.createElement("li");
+              var title = document.createElement("strong");
+              title.textContent = fix.label || "Check";
+              item.appendChild(title);
+              item.appendChild(document.createTextNode(" " + (fix.line || "")));
+              list.appendChild(item);
+            });
+          } else {
+            list.textContent = body.fixesLine || "The lite checks found no issues in scope.";
+          }
+          fixes.appendChild(list);
+        }
+        if (signal) {
+          signal.hidden = !body.signal;
+          signal.textContent = body.signal || "";
+        }
+        report.hidden = false;
+        var heading = report.querySelector("h2");
+        if (heading) {
+          heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        }
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        report.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      }
+
       form.addEventListener("submit", function (event) {
         event.preventDefault();
         var site = website ? website.value.trim() : "";
@@ -147,27 +242,45 @@
         if (email) email.setAttribute("aria-invalid", mailOk ? "false" : "true");
         if (consent) consent.setAttribute("aria-invalid", agreed ? "false" : "true");
         if (!siteOk || !mailOk || !agreed) {
-          report.hidden = true;
-          if (error) {
-            error.hidden = false;
-            error.textContent = "Add your full website address (starting with https://), your email, and tick the box.";
-          }
+          showError("Add your full website address (starting with https://), your email, and tick the box.");
           var first = !siteOk ? website : !mailOk ? email : consent;
           if (first) first.focus();
           return;
         }
         if (error) error.hidden = true;
-        report.hidden = false;
-        report.querySelectorAll(".reveal, .is-masked").forEach(function (el) {
-          el.classList.add("is-in");
-        });
-        var heading = report.querySelector("h2");
-        if (heading) {
-          heading.setAttribute("tabindex", "-1");
-          heading.focus();
+        if (button) {
+          button.disabled = true;
+          button.textContent = "Checking";
         }
-        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        report.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        postJson("/api/subscribe", { email: mail, source: "audit" }).then(function (saved) {
+          if (!saved.body || !saved.body.ok) {
+            if (saved.status === 429) {
+              showError("Too many attempts from this connection. Please try again later.");
+              return;
+            }
+            showError("We could not save your email, so the report stays hidden. Please try again.");
+            return;
+          }
+          return postJson("/api/audit-scan", { url: site, email: mail, consent: true }).then(function (result) {
+            if (result.status === 429) {
+              showError((result.body && result.body.message) || "Too many checks from this connection. Please try again later.");
+              return;
+            }
+            if (!result.body || !result.body.ok || !result.body.checks) {
+              showError((result.body && result.body.message) || "The check did not finish. Please try again.");
+              return;
+            }
+            if (error) error.hidden = true;
+            render(result.body);
+          });
+        }).catch(function () {
+          showError("The check did not finish. Please try again.");
+        }).then(function () {
+          if (button) {
+            button.disabled = false;
+            button.textContent = buttonLabel;
+          }
+        });
       });
     })();
   </script>
