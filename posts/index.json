@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "title": "Your AI forgets your corrections. Here's how we make ours stick",
+      "date": "2026-12-08",
+      "summary": "A correction in a chat is gone when the chat ends. We write each one down the same day as one dated line. Our method and a template to copy.",
+      "readTime": "5 min read",
+      "url": "/blog/make-ai-corrections-stick"
+    },
+    {
       "title": "What our AI team does alone, and what waits for a yes",
       "date": "2026-12-01",
       "summary": "Our AI team researches and drafts on its own. Sending, posting, spending, booking and going live wait for a person. Here is where we draw the line.",
