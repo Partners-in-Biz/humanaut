@@ -1,0 +1,26 @@
+# Humanaut AI
+
+> Humanaut AI designs and sets up AI systems that take on real work in a small business, from the website through to a closed deal. Founded by Stean van Wyk in Centurion, Gauteng, South Africa. Operated by HUMANAUT (PTY) LTD.
+
+## Key pages
+- [Home](https://humanautai.com/): one AI system that runs from your website through to a closed deal
+- [Services](https://humanautai.com/services): six systems, one layer
+- [Process](https://humanautai.com/process): audit, deploy, scale
+- [About](https://humanautai.com/about): Stean van Wyk and why Humanaut started
+- [Blog](https://humanautai.com/blog): notes on building an AI team
+- [Resources](https://humanautai.com/resources): short lessons
+- [Contact](https://humanautai.com/contact): book a 30-minute discovery call or send a note
+- [Privacy](https://humanautai.com/privacy)
+
+## Services
+- Lead generation: sourcing, scoring and outreach on a schedule
+- Project operations: onboarding, tasks and reporting from one source of truth
+- AI voice agents: inbound answering, booking and common questions
+- RevOps and admin: pipeline hygiene, deal routing and follow-ups
+- Website builds: mobile-first, search-ready sites; you own the codebase
+- Social automations: draft, approve and publish on LinkedIn, X and more
+
+## Contact
+- Book a discovery call: https://calendly.com/stean-humanautai/30min
+- Contact form: https://humanautai.com/contact
+- Location: Centurion, Gauteng, South Africa
