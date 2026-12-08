@@ -62,6 +62,7 @@ for (const lesson of lessons) {
   assert.ok(html.includes(`<meta property="og:image" content="https://humanautai.com/assets/logo.png">`));
 }
 const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
-assert.equal(vercel.rewrites.length, lessons.length);
+assert.equal(vercel.rewrites.length, lessons.length + 1); // + fallback to lesson-template
+assert.equal(vercel.rewrites.at(-1).destination, "/resources/lesson-template");
 
 console.log("lessons ok");

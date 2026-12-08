@@ -1,10 +1,10 @@
-// Builds one static page per lesson in resources/lessons/<slug>.html from resources/lesson.html,
+// Builds one static page per lesson in resources/lessons/<slug>.html from resources/lesson-template.html,
 // so each lesson has its own title, description, canonical and og tags in the HTML crawlers read.
 // vercel.json rewrites /resources/lesson?slug=<slug> to these files. Run: node scripts/build-lesson-pages.mjs
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 const root = new URL("../", import.meta.url);
-const template = readFileSync(new URL("resources/lesson.html", root), "utf8");
+const template = readFileSync(new URL("resources/lesson-template.html", root), "utf8");
 export const meta = JSON.parse(readFileSync(new URL("scripts/lesson-meta.json", root), "utf8"));
 const base = "https://humanautai.com/resources/lesson?slug=";
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
