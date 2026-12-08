@@ -128,7 +128,7 @@
     }
     if (missing) missing.hidden = true;
     if (title) title.textContent = match.title;
-    document.title = match.title + " | Humanaut AI";
+    if (document.title === "Lesson | Humanaut AI") document.title = match.title + " | Humanaut AI";
     if (meta) meta.textContent = labelDate(match.date);
     if (!body) return;
     body.textContent = "";

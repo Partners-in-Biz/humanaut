@@ -5,7 +5,10 @@
     {
       "source": "/",
       "has": [
-        { "type": "host", "value": "www\\.humanautai\\.com" }
+        {
+          "type": "host",
+          "value": "www\\.humanautai\\.com"
+        }
       ],
       "destination": "https://humanautai.com/",
       "statusCode": 301
@@ -13,20 +16,147 @@
     {
       "source": "/:path*",
       "has": [
-        { "type": "host", "value": "www\\.humanautai\\.com" }
+        {
+          "type": "host",
+          "value": "www\\.humanautai\\.com"
+        }
       ],
       "destination": "https://humanautai.com/:path*",
       "statusCode": 301
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "approve-words-before-image"
+        }
+      ],
+      "destination": "/resources/lessons/approve-words-before-image"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "copy-approval-before-images"
+        }
+      ],
+      "destination": "/resources/lessons/copy-approval-before-images"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "date-the-score"
+        }
+      ],
+      "destination": "/resources/lessons/date-the-score"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "save-the-original-report"
+        }
+      ],
+      "destination": "/resources/lessons/save-the-original-report"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "outreach-after-contact"
+        }
+      ],
+      "destination": "/resources/lessons/outreach-after-contact"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "separate-the-outreach-stages"
+        }
+      ],
+      "destination": "/resources/lessons/separate-the-outreach-stages"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "check-the-short-on-a-phone"
+        }
+      ],
+      "destination": "/resources/lessons/check-the-short-on-a-phone"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "review-the-video-before-sharing"
+        }
+      ],
+      "destination": "/resources/lessons/review-the-video-before-sharing"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "no-unverified-promise"
+        }
+      ],
+      "destination": "/resources/lessons/no-unverified-promise"
+    },
+    {
+      "source": "/resources/lesson",
+      "has": [
+        {
+          "type": "query",
+          "key": "slug",
+          "value": "evidence-before-a-promise"
+        }
+      ],
+      "destination": "/resources/lessons/evidence-before-a-promise"
     }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
       ]
     }
   ]
