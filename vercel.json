@@ -135,6 +135,10 @@
         }
       ],
       "destination": "/resources/lessons/evidence-before-a-promise"
+    },
+    {
+      "source": "/resources/lesson",
+      "destination": "/resources/lesson-template"
     }
   ],
   "headers": [

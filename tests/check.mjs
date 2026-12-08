@@ -400,7 +400,7 @@ await page.locator("#subscribe button[type='submit']").click();
 await page.waitForTimeout(200);
 if (await page.locator("#subscribe-fallback").isHidden()) problems.push("lessons fallback hidden");
 if (await page.locator("#subscribe-success").isVisible()) problems.push("lessons success shown when not configured");
-await page.goto(base + "/resources/lesson.html?slug=approve-words-before-image", { waitUntil: "networkidle" });
+await page.goto(base + "/resources/lesson?slug=approve-words-before-image", { waitUntil: "networkidle" });
 await page.waitForFunction(() => document.querySelector("#lesson-title") && document.querySelector("#lesson-title").textContent.includes("approve the words"));
 const lessonBody = await page.locator("#lesson-body").innerText();
 if (!lessonBody.includes("Save the correction.")) problems.push("lesson body missing post copy");
