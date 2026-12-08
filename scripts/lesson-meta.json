@@ -1,0 +1,42 @@
+{
+  "approve-words-before-image": {
+    "title": "Approve the words before you ask for the image | Humanaut AI",
+    "description": "Why we approve the copy before asking for an image, and how a written correction becomes a rule our AI team checks on the next draft."
+  },
+  "copy-approval-before-images": {
+    "title": "Keep AI image generation behind copy approval | Humanaut AI",
+    "description": "Our AI team drafts the post as plain text. We approve the hook and the claim first, so a sentence changes before it becomes part of a graphic."
+  },
+  "date-the-score": {
+    "title": "Date the score: our 87 mobile Lighthouse test | Humanaut AI",
+    "description": "Our site scored 87 on mobile in a Lighthouse lab test on 23 Oct. Why we share a score with its date and what was measured, not as a claim."
+  },
+  "save-the-original-report": {
+    "title": "Save the original audit report before changes | Humanaut AI",
+    "description": "Our mobile baseline was 87 in a Lighthouse lab test, with a 3.1 second LCP. Why we save the first report and date it before reporting any gain."
+  },
+  "outreach-after-contact": {
+    "title": "What an outreach report shows after contact | Humanaut AI",
+    "description": "Messages sent, connections accepted, replies, calls booked. Keep the stages separate, write unknown when a stage is unmeasured, and never call a count a sale."
+  },
+  "separate-the-outreach-stages": {
+    "title": "Separate the stages of an outreach report | Humanaut AI",
+    "description": "An outreach count leaves one question open: what happened after contact? Report each stage on its own and label an unmeasured stage unknown."
+  },
+  "check-the-short-on-a-phone": {
+    "title": "Check an AI-made short on your phone first | Humanaut AI",
+    "description": "Before approving an AI-made short, check it on a phone: does each image match the spoken line, and can you read the captions with the sound off?"
+  },
+  "review-the-video-before-sharing": {
+    "title": "Add a review step to your AI video brief | Humanaut AI",
+    "description": "A review checklist for AI-made video: each spoken line beside its image, a phone check of captions and buttons, and corrections added to the next brief."
+  },
+  "no-unverified-promise": {
+    "title": "We won't promise a 10x result we can't verify | Humanaut AI",
+    "description": "We won't promise a 10x result we can't verify. Our AI team drafts; a person reviews, sends notes and decides what goes out. The briefs are free."
+  },
+  "evidence-before-a-promise": {
+    "title": "Evidence before any 10x promise on an AI brief | Humanaut AI",
+    "description": "A draft, an approved post and a customer enquiry are different results, each needing its own evidence. Our free AI-team briefs make no 10x promise."
+  }
+}

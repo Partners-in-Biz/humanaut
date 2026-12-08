@@ -47,4 +47,21 @@ assert.match(joined, /We won't attach a 10x promise/);
 assert.match(joined, /https:\/\/humanaut\.notion\.site\/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4/);
 assert.match(joined, /https:\/\/humanautai\.com\/blog\/build-your-ai-team/);
 
+const meta = JSON.parse(readFileSync(new URL("../scripts/lesson-meta.json", import.meta.url), "utf8"));
+const titles = new Set();
+for (const lesson of lessons) {
+  const m = meta[lesson.slug];
+  assert.ok(m, `${lesson.slug} has no lesson meta`);
+  assert.ok(m.title.length >= 50 && m.title.length <= 60, `${lesson.slug} title length`);
+  assert.ok(m.description.length >= 70 && m.description.length <= 160, `${lesson.slug} description length`);
+  assert.equal(titles.has(m.title), false);
+  titles.add(m.title);
+  const html = readFileSync(new URL(`../resources/lessons/${lesson.slug}.html`, import.meta.url), "utf8");
+  assert.ok(html.includes(`<title>${m.title}</title>`), `${lesson.slug} page title`);
+  assert.ok(html.includes(`<link rel="canonical" href="https://humanautai.com/resources/lesson?slug=${lesson.slug}">`));
+  assert.ok(html.includes(`<meta property="og:image" content="https://humanautai.com/assets/logo.png">`));
+}
+const vercel = JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"));
+assert.equal(vercel.rewrites.length, lessons.length);
+
 console.log("lessons ok");
