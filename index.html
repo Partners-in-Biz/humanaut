@@ -67,8 +67,11 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
+  <link rel="preload" as="image" type="image/webp" imagesrcset="assets/hero/hero-640.webp 640w, assets/hero/hero-960.webp 960w, assets/hero/hero-1280.webp 1280w" imagesizes="(max-width: 900px) 92vw, 62vw" fetchpriority="high">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -101,7 +104,7 @@
           <div class="hero-figure">
             <picture>
               <source type="image/webp" srcset="assets/hero/hero-640.webp 640w, assets/hero/hero-960.webp 960w, assets/hero/hero-1280.webp 1280w" sizes="(max-width: 900px) 92vw, 62vw">
-              <img class="hero-mark" src="assets/hero/hero-1280.webp" alt="Humanaut astronaut" width="1280" height="720">
+              <img class="hero-mark" fetchpriority="high" decoding="async" src="assets/hero/hero-1280.webp" alt="Humanaut astronaut" width="1280" height="720">
             </picture>
           </div>
         </div>
