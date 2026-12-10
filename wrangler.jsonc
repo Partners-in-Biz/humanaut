@@ -1,0 +1,15 @@
+{
+  "name": "humanaut",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  // Static pages from the repo root (see .assetsignore). The Worker runs first
+  // so it can add headers, redirect www and answer the two form endpoints.
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+  // No vars on purpose: RESEND_*, CONTACT_*, BREVO_* are unset on Vercel, so both forms answer 503.
+}
