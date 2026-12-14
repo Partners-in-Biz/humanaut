@@ -54,8 +54,10 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -78,10 +80,16 @@
     <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
   </div>
   <main id="main">
-    <article class="wrap post" id="lesson">
-      <p class="post-meta" id="lesson-meta"></p>
-      <h1 class="section-title" id="lesson-title">Lesson</h1>
-      <div class="post-body" id="lesson-body"></div>
+    <article class="wrap post" id="lesson" data-rendered-slug="copy-approval-before-images">
+      <p class="post-meta" id="lesson-meta">9 Nov 2026</p>
+      <h1 class="section-title" id="lesson-title">We keep image generation behind copy approval.</h1>
+      <div class="post-body" id="lesson-body">
+        <p>Our AI team drafts the post as plain text. We review the hook and the claim, then send back edits. Images wait until we approve the words.</p>
+        <p>That order is written into our content rules. It gives us a clear place to change a sentence before it becomes part of a graphic.</p>
+        <p>A useful rule needs a check: does the copy have approval before the image work starts?</p>
+        <p>Our free AI-team briefs are in the first comment.</p>
+        <p>Free AI-team briefs: <a href="https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4" target="_blank" rel="noopener noreferrer">https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4</a></p>
+      </div>
       <p id="lesson-missing" hidden>This lesson is not on the list. <a href="/resources">Back to free lessons</a>.</p>
     </article>
     <section class="wrap note" id="lessons-email">
