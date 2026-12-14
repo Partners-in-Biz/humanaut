@@ -54,8 +54,10 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -78,10 +80,13 @@
     <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
   </div>
   <main id="main">
-    <article class="wrap post" id="lesson">
-      <p class="post-meta" id="lesson-meta"></p>
-      <h1 class="section-title" id="lesson-title">Lesson</h1>
-      <div class="post-body" id="lesson-body"></div>
+    <article class="wrap post" id="lesson" data-rendered-slug="check-the-short-on-a-phone">
+      <p class="post-meta" id="lesson-meta">12 Nov 2026</p>
+      <h1 class="section-title" id="lesson-title">Before I approve an AI-made short, I'd check it on my phone.</h1>
+      <div class="post-body" id="lesson-body">
+        <p>Does each image match the spoken line? Can I read the captions with the sound off?</p>
+        <p>Give the bot that review list before it makes the next version.</p>
+      </div>
       <p id="lesson-missing" hidden>This lesson is not on the list. <a href="/resources">Back to free lessons</a>.</p>
     </article>
     <section class="wrap note" id="lessons-email">

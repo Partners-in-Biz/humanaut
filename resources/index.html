@@ -44,8 +44,10 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -74,7 +76,56 @@
       <p class="confirm-note" id="confirmed-note" hidden role="status">You're confirmed. Lessons below.</p>
     </div>
     <section class="wrap blog-list lesson-list" id="lesson-list" aria-label="Lessons">
-      <p class="post-card" id="lessons-empty" hidden>The lessons could not be loaded.</p>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=no-unverified-promise" style="--d:0">
+        <p class="post-meta">13 Nov 2026</p>
+        <h2>I won't promise a 10x result I can't verify.</h2>
+        <p>My AI team drafts. I review, send notes and decide what goes out.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=evidence-before-a-promise" style="--d:1">
+        <p class="post-meta">13 Nov 2026</p>
+        <h2>We won't attach a 10x promise to an AI-team brief.</h2>
+        <p>A draft, an approved post and a customer enquiry are different results. Each needs its own evidence before we report it.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=check-the-short-on-a-phone" style="--d:2">
+        <p class="post-meta">12 Nov 2026</p>
+        <h2>Before I approve an AI-made short, I'd check it on my phone.</h2>
+        <p>Does each image match the spoken line? Can I read the captions with the sound off?</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=review-the-video-before-sharing" style="--d:3">
+        <p class="post-meta">12 Nov 2026</p>
+        <h2>A video brief needs a review step before approval.</h2>
+        <p>For a short made with AI, we would ask for each spoken line beside the planned image. That makes it possible to check whether the picture supports what is being said before the video is assembled.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=outreach-after-contact" style="--d:4">
+        <p class="post-meta">11 Nov 2026</p>
+        <h2>I want an outreach report to show what happened after contact.</h2>
+        <p>Messages sent. Connections accepted. Replies. Calls booked.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=separate-the-outreach-stages" style="--d:0">
+        <p class="post-meta">11 Nov 2026</p>
+        <h2>An outreach count leaves a business question unanswered: what happened after contact?</h2>
+        <p>For an AI-assisted outreach report, we want separate fields for messages sent, connections accepted where relevant, replies and calls booked.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=date-the-score" style="--d:1">
+        <p class="post-meta">10 Nov 2026</p>
+        <h2>Our site scored 87 on mobile in a Lighthouse lab test on 23 Oct.</h2>
+        <p>That's a dated baseline. I won't claim an improvement without a fresh test.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=save-the-original-report" style="--d:2">
+        <p class="post-meta">10 Nov 2026</p>
+        <h2>Our mobile website baseline was 87 in a Lighthouse lab test on 23 Oct.</h2>
+        <p>The same audit recorded a mobile largest contentful paint of 3.1 seconds. That measures when the largest visible page element finishes appearing during the test.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=approve-words-before-image" style="--d:3">
+        <p class="post-meta">9 Nov 2026</p>
+        <h2>I approve the words before I ask for the image.</h2>
+        <p>That became a written rule for my AI team. The bot drafts, I send notes, then I decide when the copy is ready.</p>
+      </a>
+      <a class="post-card reveal is-in" href="/resources/lesson?slug=copy-approval-before-images" style="--d:4">
+        <p class="post-meta">9 Nov 2026</p>
+        <h2>We keep image generation behind copy approval.</h2>
+        <p>Our AI team drafts the post as plain text. We review the hook and the claim, then send back edits. Images wait until we approve the words.</p>
+      </a>
     </section>
     <section class="wrap note" id="lessons-email">
       <h2>Get the checklist and new lessons by email</h2>
