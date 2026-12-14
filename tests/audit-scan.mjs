@@ -51,9 +51,17 @@ const fixedBudget = scanLib.FETCH_BUDGET.httpsChain
   + scanLib.FETCH_BUDGET.sitemap
   + scanLib.FETCH_BUDGET.contact
   + scanLib.FETCH_BUDGET.pagespeed;
-assert.equal(scanLib.linkSampleMax(), 25);
-assert.equal(scanLib.maxSubrequests(25), fixedBudget + scanLib.FETCH_BUDGET.perLink * 25);
+delete process.env.AUDIT_LINK_SAMPLE;
+assert.equal(scanLib.linkSampleMax(), 15);
 assert.equal(scanLib.maxSubrequests(15), fixedBudget + 30);
+assert.equal(scanLib.maxSubrequests(15), 45);
+assert.equal(scanLib.maxSubrequests(15) < 50, true);
+assert.equal(scanLib.linkSampleMax({ AUDIT_LINK_SAMPLE: "10" }), 10);
+assert.equal(scanLib.linkSampleMax({ AUDIT_LINK_SAMPLE: "25" }), 25);
+assert.equal(scanLib.linkSampleMax({ AUDIT_LINK_SAMPLE: "99" }), 15);
+assert.equal(scanLib.linkSampleMax({ AUDIT_LINK_SAMPLE: "0" }), 15);
+assert.equal(scanLib.linkSampleMax({ AUDIT_LINK_SAMPLE: "nope" }), 15);
+assert.equal(scanLib.maxSubrequests(25), fixedBudget + scanLib.FETCH_BUDGET.perLink * 25);
 assert.equal(fixedBudget, 15);
 
 subscribe._hits.clear();

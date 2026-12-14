@@ -73,7 +73,7 @@ import { handleAuditScan } from "./audit-scan.js";
 if (url.pathname === "/api/audit-scan") return withHeaders(await handleAuditScan(request, env));
 ```
 
-`src/audit-scan.js` should answer with the same JSON as `api/audit-scan.js`. Port that handler to the Worker style (`json()`, `clientIp()`, `readBody()`, `env`). Read `env.PAGESPEED_API_KEY` and, once the config PR is in, `env.AUDIT_LINK_SAMPLE`. Do not put either value in the response.
+`src/audit-scan.js` should answer with the same JSON as `api/audit-scan.js`. Port that handler to the Worker style (`json()`, `clientIp()`, `readBody()`, `env`). Read `env.PAGESPEED_API_KEY` and `env.AUDIT_LINK_SAMPLE`. Do not put either value in the response. `AUDIT_LINK_SAMPLE` is optional. When it is unset, the sample size is 15.
 
 `lib/audit-scan.js` uses Node `dns` and `process`. On the Worker, pass `lookup` and `linkSample` into `scan()` if you import a shared build, or port the same checks. Keep these rules:
 
@@ -95,4 +95,4 @@ Worst-case `fetch()` calls, using the caps in `FETCH_BUDGET` inside `lib/audit-s
 | PageSpeed, only when a key is set | 1 |
 | each sampled homepage link | 2 |
 
-Formula: `15 + 2 * sample size`. DNS lookups are not fetch calls. The sample size on this branch is the single constant `LINK_SAMPLE_MAX` (25), which is 65 calls. That is above the Workers Free limit of 50. The stacked config PR changes the default to 15. The Workers plan (Free or Paid) is unverified.
+Formula: `15 + 2 * sample size`. DNS lookups are not fetch calls. The sample size is the single value from `linkSampleMax()` (`AUDIT_LINK_SAMPLE`, default 15, allowed range 1 to 25). With 15, the worst case is 45 fetch() calls, which is under the Workers Free limit of 50. With 25, the worst case is 65, which is over that limit, so leave the env unset until the plan is confirmed. The Workers plan (Free or Paid) is UNVERIFIED.
