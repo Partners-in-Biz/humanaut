@@ -66,6 +66,18 @@ assert.equal(missing.body.code, "not_configured");
 assert.equal(fetched, 0, "missing env must not call Brevo");
 assert.equal(handler.configured(), false);
 
+const sourced = await call("POST", { ...valid, source: "audit" }, "203.0.113.80");
+assert.equal(sourced.statusCode, 503);
+assert.equal(sourced.body.code, "not_configured");
+assert.equal(fetched, 0, "accepted source with env unset must not call Brevo");
+
+const badSource = await call("POST", { ...valid, source: "not-a-source" }, "203.0.113.81");
+assert.equal(badSource.statusCode, 400);
+assert.equal(badSource.body.code, "invalid");
+assert.equal(badSource.body.message, "That signup source is not one of the allowed values.");
+assert.equal(badSource.body.message.includes("not-a-source"), false);
+assert.equal(fetched, 0, "rejected source must not call Brevo");
+
 process.env.BREVO_API_KEY = "xkeysib-test-not-a-real-key";
 process.env.BREVO_LIST_ID = "not-a-list";
 assert.equal(handler.configured(), false);
@@ -88,9 +100,38 @@ assert.equal(sent.url, "https://api.brevo.com/v3/contacts");
 assert.equal(sent.key, "xkeysib-test-not-a-real-key");
 assert.equal(sent.init.email, "ada@example.com");
 assert.equal(sent.init.attributes.FIRSTNAME, "Ada");
+assert.equal(sent.init.attributes.SOURCE, undefined);
 assert.deepEqual(sent.init.listIds, [42]);
 assert.equal(sent.init.updateEnabled, true);
 assert.equal(JSON.stringify(ok.body).includes("xkeysib"), false);
+
+const fromResources = await call("POST", { ...valid, source: "resources" }, "203.0.113.82");
+assert.equal(fromResources.statusCode, 200);
+assert.equal(sent.init.attributes.SOURCE, 3);
+assert.equal(sent.init.attributes.FIRSTNAME, "Ada");
+
+const fromCalendly = await call("POST", { email: "cal@example.com", source: " Calendly " }, "203.0.113.83");
+assert.equal(fromCalendly.statusCode, 200);
+assert.equal(sent.init.attributes.SOURCE, 2);
+assert.equal(sent.init.attributes.FIRSTNAME, undefined);
+
+const blankSource = await call("POST", { email: "blank@example.com", source: "  " }, "203.0.113.84");
+assert.equal(blankSource.statusCode, 200);
+assert.equal(sent.init.attributes.SOURCE, undefined);
+
+let blockedFetches = 0;
+global.fetch = async () => {
+  blockedFetches += 1;
+  return { ok: true, status: 201 };
+};
+const rejected = await call("POST", { ...valid, source: "1" }, "203.0.113.85");
+assert.equal(rejected.statusCode, 400);
+assert.equal(rejected.body.code, "invalid");
+assert.equal(blockedFetches, 0, "a category id is not an accepted source name");
+global.fetch = async (url, init) => {
+  sent = { url, init: JSON.parse(init.body), key: init.headers["api-key"] };
+  return { ok: true, status: 201 };
+};
 
 sent = null;
 const emailOnly = await call("POST", { email: "no-name@example.com" }, "203.0.113.28");
@@ -145,7 +186,15 @@ assert.deepEqual(sent.init.includeListIds, [42]);
 assert.equal(sent.init.templateId, 7);
 assert.equal(sent.init.redirectionUrl, "https://humanautai.com/resources?confirmed=1");
 assert.equal(sent.init.attributes.FIRSTNAME, "Ada");
+assert.equal(sent.init.attributes.SOURCE, undefined);
 assert.equal(JSON.stringify(doi.body).includes("xkeysib"), false);
+
+const doiAudit = await call("POST", { ...valid, source: "audit" }, "203.0.113.86");
+assert.equal(doiAudit.statusCode, 200);
+assert.equal(doiAudit.body.mode, "doi");
+assert.equal(sent.init.attributes.SOURCE, 1);
+assert.equal(sent.init.attributes.FIRSTNAME, "Ada");
+assert.deepEqual(sent.init.includeListIds, [42]);
 assert.equal(Object.keys(doi.body).join(","), "ok,mode");
 
 process.env.BREVO_DOI_REDIRECT_URL = "https://humanautai.com/thanks";

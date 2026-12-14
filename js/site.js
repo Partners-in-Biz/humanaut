@@ -379,7 +379,8 @@
       var payload = {
         first_name: String(data.get("first_name") || "").trim(),
         email: String(data.get("email") || "").trim(),
-        company_website: String(data.get("company_website") || "").trim()
+        company_website: String(data.get("company_website") || "").trim(),
+        source: "resources"
       };
       if (signupError) signupError.hidden = true;
       if (signupFallback) signupFallback.hidden = true;
