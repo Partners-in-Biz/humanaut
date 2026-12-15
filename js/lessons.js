@@ -39,6 +39,37 @@
     parent.appendChild(document.createTextNode(value.slice(last)));
   }
 
+  function hasStaticCards() {
+    return !!(list && list.querySelector("a.post-card[href]"));
+  }
+
+  function currentSlug() {
+    var params = new URLSearchParams(window.location.search);
+    var fromQuery = params.get("slug");
+    if (fromQuery !== null) return fromQuery;
+    return lesson && lesson.dataset ? lesson.dataset.renderedSlug || "" : "";
+  }
+
+  function isStaticLessonRendered(slug) {
+    return !!(lesson && slug && lesson.dataset && lesson.dataset.renderedSlug === slug);
+  }
+
+  var listAlreadyRendered = hasStaticCards();
+  var initialSlug = lesson ? currentSlug() : "";
+  var lessonAlreadyRendered = lesson ? isStaticLessonRendered(initialSlug) : false;
+
+  if (listAlreadyRendered) {
+    var existingEmpty = document.getElementById("lessons-empty");
+    if (existingEmpty) existingEmpty.remove();
+  }
+  if (lessonAlreadyRendered) {
+    var existingMissing = document.getElementById("lesson-missing");
+    if (existingMissing) existingMissing.hidden = true;
+  }
+  if ((!list || listAlreadyRendered) && (!lesson || lessonAlreadyRendered)) {
+    return;
+  }
+
   fetch("/resources/lessons.json")
     .then(function (response) {
       if (!response.ok) throw new Error("missing");
@@ -54,13 +85,17 @@
     })
     .catch(function () {
       var empty = document.getElementById("lessons-empty");
-      if (empty) empty.hidden = false;
+      if (empty && !hasStaticCards()) empty.hidden = false;
       var missing = document.getElementById("lesson-missing");
-      if (missing) missing.hidden = false;
+      if (missing && !isStaticLessonRendered(currentSlug())) missing.hidden = false;
     });
 
   function renderList(lessons) {
     var empty = document.getElementById("lessons-empty");
+    if (hasStaticCards()) {
+      if (empty) empty.remove();
+      return;
+    }
     if (!lessons.length) {
       if (empty) empty.hidden = false;
       return;
@@ -114,10 +149,13 @@
   }
 
   function renderLesson(lessons) {
-    var params = new URLSearchParams(window.location.search);
-    var slug = params.get("slug") || "";
-    var match = lessons.filter(function (item) { return item.slug === slug; })[0];
+    var slug = currentSlug();
     var missing = document.getElementById("lesson-missing");
+    if (isStaticLessonRendered(slug)) {
+      if (missing) missing.hidden = true;
+      return;
+    }
+    var match = lessons.filter(function (item) { return item.slug === slug; })[0];
     var title = document.getElementById("lesson-title");
     var meta = document.getElementById("lesson-meta");
     var body = document.getElementById("lesson-body");

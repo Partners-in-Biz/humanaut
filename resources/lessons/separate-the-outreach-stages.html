@@ -54,8 +54,10 @@
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap" rel="stylesheet"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="/css/site.css">
 </head>
 <body>
@@ -78,10 +80,17 @@
     <div class="scroll-progress" aria-hidden="true"><span id="page-progress"></span></div>
   </div>
   <main id="main">
-    <article class="wrap post" id="lesson">
-      <p class="post-meta" id="lesson-meta"></p>
-      <h1 class="section-title" id="lesson-title">Lesson</h1>
-      <div class="post-body" id="lesson-body"></div>
+    <article class="wrap post" id="lesson" data-rendered-slug="separate-the-outreach-stages">
+      <p class="post-meta" id="lesson-meta">11 Nov 2026</p>
+      <h1 class="section-title" id="lesson-title">An outreach count leaves a business question unanswered: what happened after contact?</h1>
+      <div class="post-body" id="lesson-body">
+        <p>For an AI-assisted outreach report, we want separate fields for messages sent, connections accepted where relevant, replies and calls booked.</p>
+        <p>Record the first-contact date too. Someone contacted yesterday has had a different amount of time to respond than someone contacted last month.</p>
+        <p>When a stage is unmeasured, label it unknown. Keep a measured zero as zero.</p>
+        <p>This is the reporting standard we want to apply. We are not presenting conversion results here. AI can help prepare the report; we still need to check the records behind it.</p>
+        <p>Free briefs for assigning AI work are in the first comment.</p>
+        <p>Free AI-team briefs: <a href="https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4" target="_blank" rel="noopener noreferrer">https://humanaut.notion.site/Build-your-AI-team-3fe58b0de70981f68672e7cba24e29e4</a></p>
+      </div>
       <p id="lesson-missing" hidden>This lesson is not on the list. <a href="/resources">Back to free lessons</a>.</p>
     </article>
     <section class="wrap note" id="lessons-email">
