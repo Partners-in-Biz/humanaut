@@ -4,6 +4,8 @@ on:
     branches: [development, main]
   push:
     branches: [development, main]
+permissions:
+  contents: read
 jobs:
   check:
     runs-on: [self-hosted, pib-vps]

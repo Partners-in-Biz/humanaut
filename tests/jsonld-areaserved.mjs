@@ -23,7 +23,9 @@ function* nodes(v) {
   }
 }
 
-const isOrg = (n) => [].concat(n["@type"] ?? []).includes("Organization");
+const ORG_TYPES = new Set(["Organization", "LocalBusiness", "ProfessionalService", "Corporation", "OnlineBusiness"]);
+const isOrg = (n) => [].concat(n["@type"] ?? []).some((t) => ORG_TYPES.has(t));
+const present = (v) => (Array.isArray(v) ? v.length > 0 : Boolean(v));
 const blockRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
 const failures = [];
 let blocks = 0;
@@ -43,7 +45,7 @@ for (const file of htmlFiles(root)) {
     for (const n of nodes(data)) {
       if (isOrg(n) && n.address) {
         orgsWithAddress++;
-        if (!n.areaServed) failures.push(`${relative(root, file)}: Organization "${n.name ?? n["@id"] ?? "?"}" has address but no areaServed`);
+        if (!present(n.areaServed)) failures.push(`${relative(root, file)}: Organization "${n.name ?? n["@id"] ?? "?"}" has address but no areaServed`);
       }
     }
   }
