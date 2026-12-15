@@ -8,7 +8,8 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: [self-hosted, pib-vps]
+    # public repo, GitHub-hosted is free; exception per PAR-19970
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: node tests/jsonld-areaserved.mjs
