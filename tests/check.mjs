@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.BASE || "http://127.0.0.1:43123";
-const pages = ["/", "/services.html", "/process.html", "/about.html", "/contact.html", "/blog/index.html", "/blog/build-your-ai-team.html", "/resources/index.html", "/privacy.html", "/404.html"];
+const pages = ["/", "/services.html", "/services/ai-lead-generation.html", "/services/ai-voice-agents.html", "/services/business-automation.html", "/services/website-builds.html", "/process.html", "/about.html", "/contact.html", "/blog/index.html", "/blog/build-your-ai-team.html", "/resources/index.html", "/privacy.html", "/404.html"];
 const widths = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 }
