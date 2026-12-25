@@ -2,7 +2,7 @@ import { chromium } from "playwright-core";
 import { mkdir } from "node:fs/promises";
 
 const base = process.env.BASE || "http://127.0.0.1:43123";
-const pages = ["/", "/services.html", "/services/ai-lead-generation.html", "/services/ai-voice-agents.html", "/services/business-automation.html", "/services/website-builds.html", "/process.html", "/about.html", "/contact.html", "/blog/index.html", "/blog/build-your-ai-team.html", "/resources/index.html", "/privacy.html", "/404.html"];
+const pages = ["/", "/services", "/services/ai-lead-generation", "/services/ai-voice-agents", "/services/business-automation", "/services/website-builds", "/process", "/about", "/contact", "/blog", "/blog/build-your-ai-team", "/resources", "/privacy", "/404"];
 const widths = [
   { name: "desktop", width: 1440, height: 900 },
   { name: "mobile", width: 390, height: 844 }
@@ -131,7 +131,7 @@ for (const size of widths) {
         if (!box || box.height < 8) problems.push(`mobile step missing ${name}`);
       }
     }
-    if (path === "/about.html") {
+    if (path === "/about") {
       await page.evaluate(() => {
         const pin = document.querySelector(".about-pin");
         const top = pin.getBoundingClientRect().top + window.scrollY;
@@ -141,13 +141,13 @@ for (const size of widths) {
       await page.waitForTimeout(400);
       await page.screenshot({ path: `preview/about-mid-${size.name}.png`, fullPage: false });
     }
-    if (path === "/blog/index.html") {
+    if (path === "/blog") {
       await page.waitForTimeout(400);
       const title = await page.locator(".post-card h2").first().innerText();
       if (!title.includes("team of AI bots")) problems.push("blog card missing live title");
       await page.screenshot({ path: `preview/blog-${size.name}.png`, fullPage: false });
     }
-    if (path === "/blog/build-your-ai-team.html") {
+    if (path === "/blog/build-your-ai-team") {
       const h1 = await page.locator("h1").innerText();
       if (!h1.includes("Here's the setup, free.")) problems.push("post title changed");
       const body = await page.locator(".post-body").innerText();
@@ -157,10 +157,10 @@ for (const size of widths) {
       const signup = await page.locator("#lessons-email h2").innerText();
       if (!signup.includes("Get the checklist")) problems.push("post missing signup");
       const consent = await page.locator("#subscribe .consent a").getAttribute("href");
-      if (consent !== "../privacy.html") problems.push(`post consent href ${consent}`);
+      if (consent !== "/privacy") problems.push(`post consent href ${consent}`);
       await page.screenshot({ path: `preview/post-${size.name}.png`, fullPage: false });
     }
-    if (path === "/resources/index.html") {
+    if (path === "/resources") {
       await page.waitForSelector("#lesson-list a.post-card");
       const count = await page.locator("#lesson-list a.post-card").count();
       if (count !== 10) problems.push(`${size.name} lesson cards ${count}`);
@@ -169,19 +169,19 @@ for (const size of widths) {
       const ask = await page.locator(".close h2").innerText();
       if (ask.trim() !== "Want us to set this up for you?") problems.push(`resources close ${ask}`);
       const consent = await page.locator("#subscribe .consent a").getAttribute("href");
-      if (consent !== "../privacy.html") problems.push(`resources consent href ${consent}`);
+      if (consent !== "/privacy") problems.push(`resources consent href ${consent}`);
     }
-    if (path === "/privacy.html") {
+    if (path === "/privacy") {
       const body = await page.locator("main").innerText();
       if (!body.includes("Protection of Personal Information Act")) problems.push("privacy missing POPIA");
       if (!body.includes("Brevo")) problems.push("privacy missing lessons processor");
     }
-    if (path === "/contact.html") {
+    if (path === "/contact") {
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.waitForTimeout(500);
       await page.screenshot({ path: `preview/contact-mid-${size.name}.png`, fullPage: false });
     }
-    if (path === "/services.html") {
+    if (path === "/services") {
       await page.evaluate(() => window.scrollTo(0, 280));
       await page.waitForTimeout(300);
       await page.screenshot({ path: `preview/services-mid-${size.name}.png`, fullPage: false });
@@ -222,7 +222,7 @@ for (const mark of [0.12, 0.5, 0.88]) {
 }
 if (stepNames.join("|") !== "Audit|Deploy|Scale") problems.push(`process steps ${stepNames.join("|")}`);
 
-for (const path of ["/", "/services.html"]) {
+for (const path of ["/", "/services"]) {
   await page.goto(base + path, { waitUntil: "networkidle" });
   const marquee = await page.evaluate(() => {
     const root = document.querySelector(".ticker");
@@ -242,7 +242,7 @@ for (const path of ["/", "/services.html"]) {
   if (!marquee.ok) problems.push(`${path} marquee ${JSON.stringify(marquee)}`);
 }
 
-await page.goto(base + "/contact.html", { waitUntil: "networkidle" });
+await page.goto(base + "/contact", { waitUntil: "networkidle" });
 const field = await page.locator("input[name='name']").evaluate((el) => {
   const cs = getComputedStyle(el);
   return { bg: cs.backgroundColor, color: cs.color, h: el.getBoundingClientRect().height };
@@ -251,15 +251,15 @@ if (field.h < 44) problems.push(`field height ${field.h}`);
 if (field.bg === field.color) problems.push("field color matches background");
 
 await page.goto(base + "/", { waitUntil: "networkidle" });
-await page.locator(".links a[href='services.html']").click();
-await page.waitForURL("**/services.html");
+await page.locator(".links a[href='/services']").click();
+await page.waitForURL("**/services");
 const current = await page.locator(".links a[aria-current='page']").innerText();
 if (current.trim() !== "Services") problems.push(`nav current ${current}`);
 const lead = await page.locator("#lead").count();
 if (lead !== 1) problems.push("services #lead missing");
 
 const calendly = "https://calendly.com/stean-humanautai/30min";
-const pagesForLinks = ["/", "/services.html", "/process.html", "/about.html", "/contact.html"];
+const pagesForLinks = ["/", "/services", "/process", "/about", "/contact"];
 let calendlyCount = 0;
 for (const path of pagesForLinks) {
   await page.goto(base + path, { waitUntil: "networkidle" });
@@ -280,13 +280,13 @@ const externals = await page.locator("footer a").evaluateAll((nodes) =>
 for (const href of [
   "https://x.com/stean_wyk",
   "https://www.linkedin.com/company/108225073/",
-  "privacy.html",
+  "/privacy",
   calendly
 ]) {
   if (!externals.includes(href)) problems.push(`missing footer link ${href}`);
 }
 
-for (const path of ["/", "/contact.html", "/about.html", "/blog/index.html"]) {
+for (const path of ["/", "/contact", "/about", "/blog"]) {
   await page.goto(base + path, { waitUntil: "networkidle" });
   const socials = await page.locator("footer a.social").evaluateAll((nodes) =>
     nodes.map((node) => ({
@@ -305,9 +305,9 @@ for (const path of ["/", "/contact.html", "/about.html", "/blog/index.html"]) {
     problems.push(`${path} LinkedIn link ${JSON.stringify(li)}`);
   }
 }
-await page.goto(base + "/about.html", { waitUntil: "domcontentloaded" });
+await page.goto(base + "/about", { waitUntil: "domcontentloaded" });
 const aboutCount = await page.locator(".social-row a").count();
-await page.goto(base + "/contact.html", { waitUntil: "domcontentloaded" });
+await page.goto(base + "/contact", { waitUntil: "domcontentloaded" });
 const contactCount = await page.locator(".social-row a").count();
 if (aboutCount < 2 || contactCount < 2) problems.push(`page socials about ${aboutCount} contact ${contactCount}`);
 
@@ -320,11 +320,11 @@ await menu.click();
 const expanded = await menu.getAttribute("aria-expanded");
 const linksOpen = await mobile.locator(".links").evaluate((el) => getComputedStyle(el).display !== "none");
 if (expanded !== "true" || !linksOpen) problems.push("mobile menu did not open");
-await mobile.locator(".links a[href='contact.html']").click();
-await mobile.waitForURL("**/contact.html");
+await mobile.locator(".links a[href='/contact']").click();
+await mobile.waitForURL("**/contact");
 await mobile.close();
 
-await page.goto(base + "/contact.html", { waitUntil: "networkidle" });
+await page.goto(base + "/contact", { waitUntil: "networkidle" });
 await page.locator("#note button[type='submit']").click();
 const clientError = await page.locator("#note-error").innerText();
 if (!/name/i.test(clientError)) problems.push(`client validation ${clientError}`);
@@ -365,14 +365,14 @@ const fallbackText = await page.locator("#note-fallback").innerText();
 if (!fallbackText.includes("contact form")) problems.push("fallback missing contact form");
 if (fallbackText.includes("@")) problems.push("fallback shows an email address");
 
-await page.goto(base + "/contact.html", { waitUntil: "networkidle" });
+await page.goto(base + "/contact", { waitUntil: "networkidle" });
 await fillNote("fail", "Please reply.");
 if (await page.locator("#note-error").isHidden()) problems.push("send failure hid error");
 const sendError = await page.locator("#note-error").innerText();
 if (!sendError.includes("contact form")) problems.push(`send error copy ${sendError}`);
 if (sendError.includes("@")) problems.push("send error shows an email address");
 
-await page.goto(base + "/contact.html", { waitUntil: "networkidle" });
+await page.goto(base + "/contact", { waitUntil: "networkidle" });
 await fillNote("ready", "Please reply.");
 if (await page.locator("#note-success").isHidden()) problems.push("success hidden after ok");
 const nameLeft = await page.locator("input[name='name']").inputValue();
@@ -394,7 +394,7 @@ await page.route("**/api/subscribe", async (route) => {
     body: JSON.stringify({ ok: false, code: "not_configured", message: "The lessons email is not set up on this copy of the site yet." })
   });
 });
-await page.goto(base + "/resources/index.html", { waitUntil: "networkidle" });
+await page.goto(base + "/resources", { waitUntil: "networkidle" });
 await page.locator("#subscribe input[name='email']").fill("ada@example.com");
 await page.locator("#subscribe button[type='submit']").click();
 await page.waitForTimeout(200);
@@ -417,7 +417,7 @@ if (!addedText.includes("You are on the list")) problems.push(`direct success co
 const emailLeft = await page.locator("#subscribe input[name='email']").inputValue();
 if (emailLeft) problems.push("lesson signup not reset");
 
-await page.goto(base + "/resources/index.html?confirmed=1", { waitUntil: "networkidle" });
+await page.goto(base + "/resources?confirmed=1", { waitUntil: "networkidle" });
 if (await page.locator("#confirmed-note").isHidden()) problems.push("confirmed note hidden");
 const confirmedText = await page.locator("#confirmed-note").innerText();
 if (confirmedText !== "You're confirmed. Lessons below.") problems.push(`confirmed copy ${confirmedText}`);
