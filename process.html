@@ -40,6 +40,9 @@
     }
   }
   </script>
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the three steps?", "acceptedAnswer": {"@type": "Answer", "text": "Audit, deploy, then scale."}}, {"@type": "Question", "name": "What happens in the audit?", "acceptedAnswer": {"@type": "Answer", "text": "Map the stack. Find the leak. You get a short report of quick wins before any build."}}, {"@type": "Question", "name": "What will I know after the audit?", "acceptedAnswer": {"@type": "Answer", "text": "You leave knowing whether we should build together."}}, {"@type": "Question", "name": "What happens at the scale step?", "acceptedAnswer": {"@type": "Answer", "text": "Throughput watched, drift tuned, coverage widened. The public site and the back office stay one machine you can actually run."}}]}
+  </script>
   <link rel="icon" href="assets/logo.png" type="image/png">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
@@ -136,6 +139,13 @@
         </div>
       </div>
     </section>
+    <section class="section" id="faq">
+      <div class="wrap prose">
+        <h2>Questions</h2>
+        <div class="faq"><details><summary>What are the three steps?</summary><p>Audit, deploy, then scale.</p></details><details><summary>What happens in the audit?</summary><p>Map the stack. Find the leak. You get a short report of quick wins before any build.</p></details><details><summary>What will I know after the audit?</summary><p>You leave knowing whether we should build together.</p></details><details><summary>What happens at the scale step?</summary><p>Throughput watched, drift tuned, coverage widened. The public site and the back office stay one machine you can actually run.</p></details></div>
+      </div>
+    </section>
+
     <section class="close">
       <h2>Start with the audit</h2>
       <p><span data-count="30">30</span> minutes with Stean. Name what is leaking before anyone writes a line of automation.</p>
