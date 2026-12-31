@@ -273,6 +273,7 @@ h3 { font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.15; }
 }
 
 .hero .display { order: 1; position: relative; z-index: 4; max-width: 12ch; will-change: transform; }
+.hero .display.hero-title { max-width: 21ch; font-size: clamp(2.4rem, 5.4vw, 4.8rem); }
 
 .lede {
   position: relative;
