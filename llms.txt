@@ -13,12 +13,12 @@
 - [Privacy](https://humanautai.com/privacy)
 
 ## Services
-- Lead generation: sourcing, scoring and outreach on a schedule
-- Project operations: onboarding, tasks and reporting from one source of truth
-- AI voice agents: inbound answering, booking and common questions
-- RevOps and admin: pipeline hygiene, deal routing and follow-ups
-- Website builds: mobile-first, search-ready sites; you own the codebase
-- Social automations: draft, approve and publish on LinkedIn, X and more
+- [Lead generation](https://humanautai.com/services/ai-lead-generation): sourcing, scoring and outreach on a schedule
+- [Project operations](https://humanautai.com/services/business-automation): onboarding, tasks and reporting from one source of truth
+- [AI voice agents](https://humanautai.com/services/ai-voice-agents): inbound answering, booking and common questions
+- [RevOps and admin](https://humanautai.com/services/business-automation): pipeline hygiene, deal routing and follow-ups
+- [Website builds](https://humanautai.com/services/website-builds): mobile-first, search-ready sites; you own the codebase
+- [Social automations](https://humanautai.com/services/business-automation): draft, approve and publish on LinkedIn, X and more
 
 ## Contact
 - Book a discovery call: https://calendly.com/stean-humanautai/30min
