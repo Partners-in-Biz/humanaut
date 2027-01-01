@@ -17,7 +17,7 @@ const expectedPosts = postsData.posts
   .slice()
   .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
-assert.equal(expectedPosts.length, 4, "expected 4 published posts in posts/index.json");
+assert.equal(expectedPosts.length, 5, "expected 5 published posts in posts/index.json");
 
 // 1. Static HTML verification (non-JS)
 const listMatch = blogHtml.match(/<section[^>]*id="blog-list"[^>]*>([\s\S]*?)<\/section>/);
@@ -219,7 +219,7 @@ async function runBlogScript({ initialCards = [], includeEmpty = false, fetchImp
     }
   });
   const cards = list.querySelectorAll("a.post-card");
-  assert.equal(cards.length, 4, "must render exactly 4 cards without duplication");
+  assert.equal(cards.length, 5, "must render exactly 5 cards without duplication");
   for (let i = 0; i < 4; i += 1) {
     assert.equal(cards[i], seeded[i], `static card ${i} should be reused in place`);
     assert.equal(cards[i].getAttribute("href"), expectedPosts[i].url);
@@ -290,7 +290,7 @@ async function runBlogScript({ initialCards = [], includeEmpty = false, fetchImp
       throw new Error("offline");
     }
   });
-  assert.equal(list.querySelectorAll("a.post-card").length, 4);
+  assert.equal(list.querySelectorAll("a.post-card").length, 5);
   assert.equal(empty.hidden, true, "#blog-empty must stay hidden when static cards exist");
 }
 
@@ -314,7 +314,7 @@ async function runBlogScript({ initialCards = [], includeEmpty = false, fetchImp
   });
   assert.equal(empty.parentNode, null, "#blog-empty should be removed when posts load");
   const cards = list.querySelectorAll("a.post-card");
-  assert.equal(cards.length, 4);
+  assert.equal(cards.length, 5);
   for (const card of cards) {
     assert.equal(card.getAttribute("href").endsWith(".html"), false);
   }

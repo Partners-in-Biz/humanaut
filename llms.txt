@@ -12,6 +12,9 @@
 - [Contact](https://humanautai.com/contact): book a 30-minute discovery call or send a note
 - [Privacy](https://humanautai.com/privacy)
 
+## Guides
+- [AI receptionist vs human receptionist](https://humanautai.com/blog/ai-receptionist-vs-human-receptionist): how to choose for a South African small business
+
 ## Services
 - [Lead generation](https://humanautai.com/services/ai-lead-generation): sourcing, scoring and outreach on a schedule
 - [Project operations](https://humanautai.com/services/business-automation): onboarding, tasks and reporting from one source of truth
