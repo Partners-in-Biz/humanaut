@@ -1,6 +1,13 @@
 {
   "posts": [
     {
+      "title": "AI receptionist vs human receptionist in South Africa",
+      "date": "2027-01-01",
+      "summary": "What each one does well, the working-hour limits, the POPIA and call recording duties, and a one-week check to decide which your business needs.",
+      "readTime": "6 min read",
+      "url": "/blog/ai-receptionist-vs-human-receptionist"
+    },
+    {
       "title": "Your AI forgets your corrections. Here's how we make ours stick",
       "date": "2026-12-08",
       "summary": "A correction in a chat is gone when the chat ends. We write each one down the same day as one dated line. Our method and a template to copy.",
